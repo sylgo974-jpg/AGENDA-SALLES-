@@ -1,0 +1,877 @@
+import { useState, useEffect, useMemo } from "react";
+
+// ─── CONSTANTES SITES & SALLES ───────────────────────────────────────────────
+const SITES = { CASABONA: "CASABONA", BABET: "BABET" };
+
+const SALLES = [
+  { id: 1,  site: SITES.CASABONA, nom: "Salle 1",  capacite: 10 },
+  { id: 2,  site: SITES.CASABONA, nom: "Salle 2",  capacite: 10 },
+  { id: 3,  site: SITES.CASABONA, nom: "Salle 3",  capacite: 14 },
+  { id: 4,  site: SITES.CASABONA, nom: "Salle 4",  capacite: 6  },
+  { id: 5,  site: SITES.CASABONA, nom: "Salle 5",  capacite: 8  },
+  { id: 6,  site: SITES.BABET,    nom: "Salle 6",  capacite: 8  },
+  { id: 7,  site: SITES.BABET,    nom: "Salle 7",  capacite: 8  },
+  { id: 8,  site: SITES.BABET,    nom: "Salle 8",  capacite: 8  },
+  { id: 9,  site: SITES.BABET,    nom: "Salle 9",  capacite: 6  },
+  { id: 10, site: SITES.BABET,    nom: "Salle 10", capacite: 8  },
+  { id: 11, site: SITES.BABET,    nom: "Salle 11", capacite: 6  },
+];
+
+const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
+const CRENEAUX = ["Matin", "Après-midi", "Journée"];
+const CRENEAUX_DEMI = ["Matin", "Après-midi"];
+
+const AFC_SALLE_ORDER     = [3, 1, 2, 5, 4, 10, 6, 7, 8, 9, 11];
+const DEFAULT_SALLE_ORDER = [3, 1, 2, 10, 6, 7, 8, 5, 4, 9, 11];
+
+// ─── COULEURS PAR TYPE ───────────────────────────────────────────────────────
+const TYPE_COLORS = {
+  TSMEL:     { border: "#2563eb", bg: "#eff6ff",  text: "#1e40af", tag: "#dbeafe" },
+  AFC:       { border: "#ea580c", bg: "#fff7ed",  text: "#9a3412", tag: "#ffedd5" },
+  TLE:       { border: "#ca8a04", bg: "#fefce8",  text: "#854d0e", tag: "#fef9c3" },
+  AMUM:      { border: "#7c3aed", bg: "#f5f3ff",  text: "#5b21b6", tag: "#ede9fe" },
+  MUM:       { border: "#0891b2", bg: "#ecfeff",  text: "#0e7490", tag: "#cffafe" },
+  CV:        { border: "#16a34a", bg: "#f0fdf4",  text: "#15803d", tag: "#dcfce7" },
+  ASCOM:     { border: "#db2777", bg: "#fdf2f8",  text: "#9d174d", tag: "#fce7f3" },
+  FPA:       { border: "#d97706", bg: "#fffbeb",  text: "#92400e", tag: "#fef3c7" },
+  REM:       { border: "#dc2626", bg: "#fef2f2",  text: "#991b1b", tag: "#fee2e2" },
+  GRAPHISTE: { border: "#0d9488", bg: "#f0fdfa",  text: "#0f766e", tag: "#ccfbf1" },
+  NTC:       { border: "#6366f1", bg: "#eef2ff",  text: "#4338ca", tag: "#e0e7ff" },
+  DEFAULT:   { border: "#6b7280", bg: "#f9fafb",  text: "#374151", tag: "#f3f4f6" },
+};
+const getTypeColor = (type) => TYPE_COLORS[type] || TYPE_COLORS.DEFAULT;
+
+// ─── GROUPES — données réelles Excel ────────────────────────────────────────
+// formateursList  : liste des formateurs disponibles (dropdown)
+// formateurSelectionne : null = verrou actif (pas de drag possible)
+const DEFAULT_GROUPES = [
+  // LUNDI
+  { id:"g-rem-lun",       nom:"REM Lundi",          type:"REM",       effectif:8,  jourPreferentiel:"Lundi",    formateursList:["CAPEROS Alexandra","ELMIJI Zineb"],                                                              formateurSelectionne:null, emailGroupe:"rem-lundi@centre.re" },
+  { id:"g-tsmel-lun",     nom:"TSMEL Lundi",         type:"TSMEL",     effectif:12, jourPreferentiel:"Lundi",    formateursList:["IDMONT Sophia","SEBAOUN Morgan"],                                                                formateurSelectionne:null, emailGroupe:"tsmel-lundi@centre.re" },
+  // MARDI
+  { id:"g-amum-mar",      nom:"AMUM Mardi",          type:"AMUM",      effectif:8,  jourPreferentiel:"Mardi",    formateursList:["HOAREAU Eric"],                                                                                  formateurSelectionne:null, emailGroupe:"amum-mardi@centre.re" },
+  { id:"g-cv-mar",        nom:"CV Mardi",             type:"CV",        effectif:10, jourPreferentiel:"Mardi",    formateursList:["Manin Ludovic","ROUSSEAU Jean François"],                                                        formateurSelectionne:null, emailGroupe:"cv-mardi@centre.re" },
+  { id:"g-mum-mar",       nom:"MUM Mardi",            type:"MUM",       effectif:8,  jourPreferentiel:"Mardi",    formateursList:["GARCIA Renée"],                                                                                  formateurSelectionne:null, emailGroupe:"mum-mardi@centre.re" },
+  { id:"g-tsmel-mar",     nom:"TSMEL Mardi",          type:"TSMEL",     effectif:12, jourPreferentiel:"Mardi",    formateursList:["GORECKI Sylvain","SEBAOUN Morgan"],                                                              formateurSelectionne:null, emailGroupe:"tsmel-mardi@centre.re" },
+  // MERCREDI
+  { id:"g-amum-mer",      nom:"AMUM Mercredi",        type:"AMUM",      effectif:8,  jourPreferentiel:"Mercredi", formateursList:["HOAREAU Eric"],                                                                                  formateurSelectionne:null, emailGroupe:"amum-mercredi@centre.re" },
+  { id:"g-mum-mer",       nom:"MUM Mercredi",         type:"MUM",       effectif:10, jourPreferentiel:"Mercredi", formateursList:["CAPEROS Alexandra","PAYET Giana"],                                                               formateurSelectionne:null, emailGroupe:"mum-mercredi@centre.re" },
+  { id:"g-tsmel-mer",     nom:"TSMEL Mercredi",       type:"TSMEL",     effectif:12, jourPreferentiel:"Mercredi", formateursList:["GORECKI Sylvain"],                                                                               formateurSelectionne:null, emailGroupe:"tsmel-mercredi@centre.re" },
+  // JEUDI
+  { id:"g-amum-jeu",      nom:"AMUM Jeudi",           type:"AMUM",      effectif:8,  jourPreferentiel:"Jeudi",    formateursList:["ELMIJI Zineb","SILOTIA Maximin"],                                                                formateurSelectionne:null, emailGroupe:"amum-jeudi@centre.re" },
+  { id:"g-ascom-jeu",     nom:"ASCOM Jeudi",          type:"ASCOM",     effectif:8,  jourPreferentiel:"Jeudi",    formateursList:["BENARD Jérémy","PAYET Giana"],                                                                   formateurSelectionne:null, emailGroupe:"ascom-jeudi@centre.re" },
+  { id:"g-fpa-jeu",       nom:"FPA Jeudi",            type:"FPA",       effectif:6,  jourPreferentiel:"Jeudi",    formateursList:["BENARD Julie"],                                                                                  formateurSelectionne:null, emailGroupe:"fpa-jeudi@centre.re" },
+  { id:"g-mum-jeu",       nom:"MUM Jeudi",            type:"MUM",       effectif:10, jourPreferentiel:"Jeudi",    formateursList:["ROUSSEAU Jean François","SAMARIE Olivier"],                                                      formateurSelectionne:null, emailGroupe:"mum-jeudi@centre.re" },
+  // VENDREDI
+  { id:"g-graphiste-ven", nom:"GRAPHISTE Vendredi",   type:"GRAPHISTE", effectif:8,  jourPreferentiel:"Vendredi", formateursList:["DUCHESNE Maximilien","MOREL Karine"],                                                            formateurSelectionne:null, emailGroupe:"graphiste-vendredi@centre.re" },
+  { id:"g-mum-ven",       nom:"MUM Vendredi",         type:"MUM",       effectif:10, jourPreferentiel:"Vendredi", formateursList:["Manin Ludovic","SAMARIE Olivier"],                                                               formateurSelectionne:null, emailGroupe:"mum-vendredi@centre.re" },
+  { id:"g-ntc-ven",       nom:"NTC Vendredi",         type:"NTC",       effectif:8,  jourPreferentiel:"Vendredi", formateursList:["RICHARD Sonia"],                                                                                 formateurSelectionne:null, emailGroupe:"ntc-vendredi@centre.re" },
+  { id:"g-tle-ven",       nom:"TLE Vendredi",         type:"TLE",       effectif:10, jourPreferentiel:"Vendredi", formateursList:["GORECKI Sylvain"],                                                                               formateurSelectionne:null, emailGroupe:"tle-vendredi@centre.re" },
+  // AFC
+  { id:"g-afc-amum1",     nom:"AMUM 1 AFC",           type:"AFC",       effectif:12, jourPreferentiel:null,        formateursList:["CAPARROS Alexandra","HOAREAU Eric","SIGISMEAU Johana","SOLITIA Maximin","SAMARIE Olivier"],      formateurSelectionne:null, emailGroupe:"afc-amum1@centre.re" },
+  { id:"g-afc-amum2",     nom:"AMUM 2 AFC",           type:"AFC",       effectif:6,  jourPreferentiel:null,        formateursList:["DITNAN Yvanick"],                                                                               formateurSelectionne:null, emailGroupe:"afc-amum2@centre.re" },
+  { id:"g-afc-mum",       nom:"MUM AFC",              type:"AFC",       effectif:10, jourPreferentiel:null,        formateursList:["CAPARROS Alexandra","ROUSSEAU Jean-François","SIGISMEAU Johana","LUSANG Laurence"],              formateurSelectionne:null, emailGroupe:"afc-mum@centre.re" },
+  { id:"g-afc-tle",       nom:"TLE AFC",              type:"AFC",       effectif:8,  jourPreferentiel:null,        formateursList:["PEDASE Alain"],                                                                                 formateurSelectionne:null, emailGroupe:"afc-tle@centre.re" },
+  { id:"g-afc-tsmel",     nom:"TSMEL AFC",            type:"AFC",       effectif:10, jourPreferentiel:null,        formateursList:["BOUVILLON Fabiola"],                                                                            formateurSelectionne:null, emailGroupe:"afc-tsmel@centre.re" },
+];
+
+// ─── HELPERS DATE ─────────────────────────────────────────────────────────────
+const getWeekDates = (wo) => {
+  const now = new Date();
+  const dow = now.getDay();
+  const monday = new Date(now.setDate(now.getDate() - dow + (dow === 0 ? -6 : 1) + wo * 7));
+  monday.setHours(0,0,0,0);
+  return JOURS.map((_,i) => { const d = new Date(monday); d.setDate(monday.getDate()+i); return d; });
+};
+const fmtDate = (d) => d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
+const fmtWeek = (dates) => `Semaine du ${fmtDate(dates[0])} au ${fmtDate(dates[4])}`;
+const storeKey = (wo) => `planning-week-v3-${wo}`;
+
+// ─── PERSISTANCE ─────────────────────────────────────────────────────────────
+const load = async (k) => { try { const r = await window.storage.get(k); return r ? JSON.parse(r.value) : null; } catch { return null; } };
+const save = async (k, v) => { try { await window.storage.set(k, JSON.stringify(v)); } catch {} };
+
+// ─── HELPERS PLAN ─────────────────────────────────────────────────────────────
+// Un slot "Journée" pose également des shadows sur Matin & Après-midi
+// pour signaler que la salle est bloquée.
+const initPlan = () => {
+  const p = {};
+  JOURS.forEach(j => { p[j] = {}; CRENEAUX.forEach(c => { p[j][c] = {}; }); });
+  return p;
+};
+
+const ensurePlan = (p) => {
+  const np = { ...p };
+  JOURS.forEach(j => {
+    if (!np[j]) np[j] = {};
+    CRENEAUX.forEach(c => { if (!np[j][c]) np[j][c] = {}; });
+  });
+  return np;
+};
+
+const placeJournee = (plan, jour, salleId, groupe) => {
+  plan[jour]["Journée"][salleId]     = { ...groupe, _creneau: "Journée" };
+  plan[jour]["Matin"][salleId]       = { ...groupe, _shadow: true };
+  plan[jour]["Après-midi"][salleId]  = { ...groupe, _shadow: true };
+};
+
+const clearJournee = (plan, jour, salleId) => {
+  ["Matin","Après-midi","Journée"].forEach(c => {
+    if (plan[jour]?.[c]) delete plan[jour][c][salleId];
+  });
+};
+
+const isSlotFree = (plan, jour, creneau, salleId) => {
+  if (creneau === "Journée")
+    return !plan[jour]["Matin"][salleId] && !plan[jour]["Après-midi"][salleId] && !plan[jour]["Journée"][salleId];
+  return !plan[jour][creneau][salleId] && !plan[jour]["Journée"][salleId];
+};
+
+// ─── MOTEUR AFFECTATION AUTO ──────────────────────────────────────────────────
+function autoAffect(groupes) {
+  const plan = initPlan();
+  const alerts = [];
+  const sorted = [...groupes].sort((a, b) => b.effectif - a.effectif);
+
+  sorted.forEach(groupe => {
+    const formateur = groupe.formateurSelectionne || (groupe.formateursList?.length === 1 ? groupe.formateursList[0] : null);
+    if (!formateur) { alerts.push(`⚠️ ${groupe.nom} : formateur non sélectionné — non planifié.`); return; }
+
+    const joursOrdre = groupe.jourPreferentiel
+      ? [groupe.jourPreferentiel, ...JOURS.filter(j => j !== groupe.jourPreferentiel)]
+      : JOURS;
+
+    let placed = false;
+    for (const jour of joursOrdre) {
+      if (placed) break;
+      // Essayer d'abord matin, aprem, puis journée entière
+      for (const creneau of CRENEAUX) {
+        if (placed) break;
+        const slots = plan[jour][creneau];
+        const busy = Object.values(slots).some(s => s && !s._shadow && s.formateurSelectionne === formateur);
+        if (busy) continue;
+        const order = groupe.type === "AFC" ? AFC_SALLE_ORDER : DEFAULT_SALLE_ORDER;
+        for (const sid of order) {
+          const salle = SALLES.find(s => s.id === sid);
+          if (!salle || salle.capacite < groupe.effectif) continue;
+          if (!isSlotFree(plan, jour, creneau, sid)) continue;
+          const g = { ...groupe, formateurSelectionne: formateur };
+          if (creneau === "Journée") placeJournee(plan, jour, sid, g);
+          else plan[jour][creneau][sid] = g;
+          placed = true;
+          if (groupe.type === "AFC" && salle.site === SITES.BABET)
+            alerts.push(`🔶 ${groupe.nom} basculé à BABET (${salle.nom}) — Casabona indisponible.`);
+          break;
+        }
+      }
+    }
+    if (!placed) alerts.push(`🔴 ${groupe.nom} (effectif ${groupe.effectif}) : aucune salle disponible.`);
+  });
+
+  return { plan, alerts };
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function computeStats(plan) {
+  let occ = 0, total = 0;
+  JOURS.forEach(j => CRENEAUX.forEach(c => {
+    SALLES.forEach(s => {
+      total++;
+      const slot = plan[j]?.[c]?.[s.id];
+      if (slot && !slot._shadow) occ++;
+    });
+  }));
+  return { total, occ, libre: total - occ };
+}
+
+// ─── BADGE TYPE ───────────────────────────────────────────────────────────────
+function TypeBadge({ type }) {
+  const c = getTypeColor(type);
+  return (
+    <span style={{ display:"inline-block", padding:"1px 6px", borderRadius:4, fontSize:9.5, fontWeight:700, letterSpacing:0.3, background:c.tag, color:c.text, border:`1px solid ${c.border}` }}>
+      {type}
+    </span>
+  );
+}
+
+// ─── SLOT CARD ────────────────────────────────────────────────────────────────
+// Logique verrou :
+//  - si formateurSelectionne === null → carte verrouillée (🔒), drag désactivé
+//  - clic 🔒 → ouvre le sélecteur + checkbox de validation
+//  - après validation → 🔓, drag activé
+function SlotCard({ data, salleId, jour, creneau, onClear, onUnlock, isJournee }) {
+  const [localF, setLocalF] = useState("");
+  const [selectorOpen, setSelectorOpen] = useState(false);
+
+  // Reset du sélecteur si la carte change
+  useEffect(() => { setLocalF(""); setSelectorOpen(false); }, [data?.id]);
+
+  if (!data) {
+    return (
+      <div style={{ height:"100%", minHeight:isJournee?132:60, borderRadius:6, background:"#f8f9fb", border:"1.5px dashed #e0e3e8", display:"flex", alignItems:"center", justifyContent:"center", color:"#b0b8c4", fontSize:10.5, fontStyle:"italic" }}>
+        Libre
+      </div>
+    );
+  }
+
+  if (data._shadow) {
+    return (
+      <div style={{ height:"100%", minHeight:60, borderRadius:6, background:"#f1f5f9", border:"1px solid #e2e8f0", display:"flex", alignItems:"center", justifyContent:"center" }}>
+        <span style={{ fontSize:9, color:"#cbd5e1", fontStyle:"italic" }}>Journée — bloqué</span>
+      </div>
+    );
+  }
+
+  const c      = getTypeColor(data.type);
+  const locked = !data.formateurSelectionne;
+  const liste  = data.formateursList || [];
+
+  const handleDragStart = (e) => {
+    if (locked) { e.preventDefault(); return; }
+    e.dataTransfer.setData("text/plain", JSON.stringify({ jour, creneau, salleId }));
+  };
+
+  const handleValidate = () => {
+    if (!localF) return;
+    onUnlock(localF);
+    setSelectorOpen(false);
+    setLocalF("");
+  };
+
+  return (
+    <div
+      draggable={!locked}
+      onDragStart={handleDragStart}
+      style={{
+        height:"100%", minHeight: isJournee ? 132 : 60,
+        borderRadius:6,
+        background: locked ? "#fafafa" : c.bg,
+        border: locked ? `2px dashed ${c.border}` : `2px solid ${c.border}`,
+        padding:"5px 7px", position:"relative",
+        cursor: locked ? "default" : "grab",
+        boxShadow: locked ? "none" : "0 1px 3px rgba(0,0,0,0.06)",
+        transition:"box-shadow 0.15s, border 0.15s",
+        opacity: locked ? 0.88 : 1,
+      }}
+      onMouseEnter={e => { if (!locked) e.currentTarget.style.boxShadow = "0 3px 12px rgba(0,0,0,0.13)"; }}
+      onMouseLeave={e => { e.currentTarget.style.boxShadow = locked?"none":"0 1px 3px rgba(0,0,0,0.06)"; }}
+    >
+      {/* Bouton retirer */}
+      <button onClick={e => { e.stopPropagation(); onClear(); }}
+        style={{ position:"absolute", top:2, right:4, background:"none", border:"none", cursor:"pointer", color:"#9ca3af", fontSize:13, lineHeight:1, padding:2 }}
+        title="Retirer du créneau">×</button>
+
+      {/* Ligne 1 : badge + nom + icône verrou */}
+      <div style={{ display:"flex", alignItems:"center", gap:4, marginBottom:3, paddingRight:14 }}>
+        <TypeBadge type={data.type} />
+        <span style={{ fontWeight:700, fontSize:10.5, color: locked?"#94a3b8":c.text, flex:1, lineHeight:1.2 }}>{data.nom}</span>
+        {/* Icône verrou — toujours visible */}
+        <span
+          style={{ fontSize:12, cursor: locked?"pointer":"default", userSelect:"none", flexShrink:0 }}
+          title={locked ? "Verrouillé — cliquer pour sélectionner un formateur" : `Déverrouillé · ${data.formateurSelectionne}`}
+          onClick={e => { e.stopPropagation(); if (locked) setSelectorOpen(o => !o); }}
+        >
+          {locked ? "🔒" : "🔓"}
+        </span>
+      </div>
+
+      {/* Carte déverrouillée : infos normales */}
+      {!locked && (
+        <div style={{ fontSize:9.5, color:"#64748b", lineHeight:1.55 }}>
+          <div title={data.formateurSelectionne}>👤 {data.formateurSelectionne}</div>
+          <div>👥 {data.effectif} apprenant{data.effectif>1?"s":""}</div>
+          {isJournee && <div style={{ fontSize:9, color:"#1d4ed8", marginTop:2, fontWeight:600 }}>📅 Journée entière</div>}
+        </div>
+      )}
+
+      {/* Carte verrouillée : message + sélecteur si ouvert */}
+      {locked && (
+        <div style={{ fontSize:9.5 }}>
+          <div style={{ color:"#94a3b8", marginBottom:3 }}>👥 {data.effectif} apprenant{data.effectif>1?"s":""}</div>
+          {!selectorOpen && (
+            <div style={{ color:"#f59e0b", fontStyle:"italic", fontSize:9 }}>
+              🔒 Cliquez sur 🔒 pour sélectionner un formateur
+            </div>
+          )}
+          {selectorOpen && (
+            <div onClick={e => e.stopPropagation()}>
+              <div style={{ fontSize:9, color:"#f59e0b", fontStyle:"italic", marginBottom:3 }}>Sélectionner un formateur :</div>
+              <select
+                value={localF}
+                onChange={e => setLocalF(e.target.value)}
+                style={{ width:"100%", fontSize:9.5, padding:"2px 4px", borderRadius:4, border:"1px solid #cbd5e1", marginBottom:4, background:"#fff" }}
+                autoFocus
+              >
+                <option value="">— Choisir —</option>
+                {liste.map(f => <option key={f} value={f}>{f}</option>)}
+              </select>
+              {/* Case à cocher de validation */}
+              <label style={{ display:"flex", alignItems:"center", gap:5, cursor:"pointer", userSelect:"none" }}>
+                <input
+                  type="checkbox"
+                  checked={!!localF}
+                  readOnly
+                  onClick={e => { e.stopPropagation(); if (localF) handleValidate(); }}
+                  style={{ accentColor:"#16a34a", width:12, height:12, cursor: localF?"pointer":"not-allowed" }}
+                />
+                <span style={{ fontSize:9, fontWeight:600, color: localF?"#16a34a":"#94a3b8" }}>
+                  {localF ? "✓ Valider et déverrouiller" : "Choisir un formateur d'abord"}
+                </span>
+              </label>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── ALERT PANEL ──────────────────────────────────────────────────────────────
+function AlertPanel({ alerts, onClose }) {
+  if (!alerts?.length) return null;
+  return (
+    <div style={{ background:"#fffbeb", border:"1px solid #f59e0b", borderRadius:8, padding:"10px 14px", marginBottom:11 }}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
+        <strong style={{ color:"#92400e", fontSize:12 }}>
+          Résultats · {alerts.length} message{alerts.length>1?"s":""}
+        </strong>
+        <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", color:"#92400e", fontSize:16 }}>×</button>
+      </div>
+      {alerts.map((a,i) => (
+        <div key={i} style={{ fontSize:11, color:"#78350f", padding:"2px 0", borderTop:i>0?"1px solid #fde68a":"none" }}>{a}</div>
+      ))}
+    </div>
+  );
+}
+
+// ─── STATS BANNER ─────────────────────────────────────────────────────────────
+function StatsBanner({ plan }) {
+  const { total, occ, libre } = computeStats(plan);
+  const pct = total ? Math.round((occ/total)*100) : 0;
+  return (
+    <div style={{ display:"flex", gap:12, alignItems:"center", background:"#fff", borderRadius:8, padding:"7px 13px", border:"1px solid #e2e5ea", fontSize:11, color:"#64748b", marginBottom:11 }}>
+      <span style={{ fontWeight:700, color:"#0f172a", fontSize:11.5 }}>Occupation</span>
+      <div style={{ flex:1, height:5, background:"#e2e8f0", borderRadius:4, overflow:"hidden" }}>
+        <div style={{ height:"100%", width:`${pct}%`, background:"#2563eb", borderRadius:4, transition:"width 0.3s" }} />
+      </div>
+      <span><strong style={{ color:"#2563eb" }}>{occ}</strong> occupés</span>
+      <span><strong style={{ color:"#94a3b8" }}>{libre}</strong> libres</span>
+      <span style={{ color:"#9ca3af" }}>({pct}%)</span>
+    </div>
+  );
+}
+
+// ─── PALETTE ──────────────────────────────────────────────────────────────────
+function GroupePalette({ groupes, plan, onSelectFormateur }) {
+  const placedIds = new Set();
+  JOURS.forEach(j => CRENEAUX.forEach(c => {
+    Object.values(plan[j]?.[c] || {}).forEach(s => { if (s && !s._shadow) placedIds.add(s.id); });
+  }));
+  const unplaced = groupes.filter(g => !placedIds.has(g.id));
+
+  return (
+    <div style={{ background:"#fff", borderRadius:10, border:"1px solid #e2e5ea", padding:10, minWidth:190, maxWidth:208, alignSelf:"flex-start", position:"sticky", top:8 }}>
+      <div style={{ fontWeight:700, fontSize:12, color:"#1e293b", marginBottom:7 }}>
+        Non placés
+        <span style={{ marginLeft:5, background:"#f1f5f9", color:"#64748b", borderRadius:10, padding:"0 7px", fontSize:10 }}>{unplaced.length}</span>
+      </div>
+      {unplaced.length === 0 && <div style={{ fontSize:11, color:"#16a34a", fontStyle:"italic" }}>✅ Tous placés</div>}
+      {unplaced.map(g => {
+        const c      = getTypeColor(g.type);
+        const locked = !g.formateurSelectionne;
+        const liste  = g.formateursList || [];
+        return (
+          <div key={g.id} style={{ marginBottom:7 }}>
+            <div
+              draggable={!locked}
+              onDragStart={e => {
+                if (locked) { e.preventDefault(); return; }
+                e.dataTransfer.setData("text/plain", JSON.stringify({ groupeId: g.id }));
+              }}
+              style={{ background: locked?"#f9fafb":c.bg, border: locked?`2px dashed ${c.border}`:`2px solid ${c.border}`, borderRadius:7, padding:"6px 8px", cursor: locked?"default":"grab", opacity: locked?0.85:1, transition:"box-shadow 0.15s" }}
+              onMouseEnter={e => { if (!locked) e.currentTarget.style.boxShadow="0 3px 10px rgba(0,0,0,0.1)"; }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow="none"; }}
+            >
+              <div style={{ display:"flex", alignItems:"center", gap:4, marginBottom:2 }}>
+                <TypeBadge type={g.type} />
+                <span style={{ fontWeight:700, fontSize:10, color: locked?"#94a3b8":c.text, flex:1 }}>{g.nom}</span>
+                <span style={{ fontSize:11 }}>{locked?"🔒":"🔓"}</span>
+              </div>
+              <div style={{ fontSize:9, color:"#64748b" }}>{g.effectif} pers. · {g.jourPreferentiel||"AFC"}</div>
+
+              {/* Sélecteur intégré dans la palette si verrouillé */}
+              {locked && (
+                <div style={{ marginTop:5 }} onClick={e => e.stopPropagation()}>
+                  <select
+                    defaultValue=""
+                    onChange={e => { if (e.target.value) onSelectFormateur(g.id, e.target.value); }}
+                    style={{ width:"100%", fontSize:9, padding:"2px 3px", borderRadius:4, border:"1px solid #cbd5e1", marginBottom:3 }}
+                  >
+                    <option value="">— Formateur —</option>
+                    {liste.map(f => <option key={f} value={f}>{f}</option>)}
+                  </select>
+                  <label style={{ display:"flex", alignItems:"center", gap:4, cursor:"default" }}>
+                    <input type="checkbox" checked={false} readOnly style={{ accentColor:"#16a34a", width:10, height:10 }} />
+                    <span style={{ fontSize:8.5, color:"#94a3b8" }}>Valider formateur</span>
+                  </label>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── MODAL GROUPES ────────────────────────────────────────────────────────────
+const ALL_TYPES     = ["TSMEL","AFC","TLE","AMUM","MUM","CV","ASCOM","FPA","REM","GRAPHISTE","NTC","Autre"];
+const ALL_JOURS_OPT = ["",...JOURS];
+const iSm = { padding:"3px 6px", border:"1px solid #cbd5e1", borderRadius:5, fontSize:11, width:"100%", boxSizing:"border-box" };
+const bSm = { padding:"2px 8px", border:"none", borderRadius:5, cursor:"pointer", fontSize:11, marginRight:3, background:"#e0f2fe", color:"#0369a1", fontWeight:600 };
+
+function EditGroupeModal({ groupes, setGroupes, onClose }) {
+  const [editing, setEditing] = useState(null);
+  const empty = { nom:"", type:"TSMEL", effectif:8, jourPreferentiel:"", formateursList:[], formateurSelectionne:null, emailGroupe:"" };
+  const [form, setForm] = useState(empty);
+  const [fRaw, setFRaw] = useState("");
+  const [search, setSearch] = useState("");
+
+  const filtered = groupes.filter(g =>
+    g.nom.toLowerCase().includes(search.toLowerCase()) ||
+    g.type.toLowerCase().includes(search.toLowerCase()) ||
+    (g.formateursList||[]).join(" ").toLowerCase().includes(search.toLowerCase())
+  );
+
+  const startEdit = g => { setEditing(g.id); setForm({...empty,...g}); setFRaw((g.formateursList||[]).join(" / ")); };
+  const startNew  = ()  => { setEditing("new"); setForm(empty); setFRaw(""); };
+
+  const save = () => {
+    if (!form.nom.trim()) return;
+    const liste = fRaw.split("/").map(s=>s.trim()).filter(Boolean);
+    const entry = { ...form, effectif:Number(form.effectif), formateursList:liste, formateurSelectionne:null };
+    if (editing === "new") setGroupes([...groupes, {...entry, id:"g"+Date.now()}]);
+    else setGroupes(groupes.map(g => g.id===editing?{...g,...entry}:g));
+    setEditing(null);
+  };
+
+  return (
+    <div style={{ position:"fixed", inset:0, background:"rgba(15,23,42,0.5)", zIndex:1000, display:"flex", alignItems:"center", justifyContent:"center" }} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{ background:"#fff", borderRadius:14, padding:22, width:800, maxHeight:"88vh", overflowY:"auto", boxShadow:"0 20px 60px rgba(0,0,0,0.18)" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
+          <div>
+            <h2 style={{ margin:0, fontSize:16, color:"#0f172a" }}>Gestion des groupes</h2>
+            <p style={{ margin:"2px 0 0", fontSize:10.5, color:"#94a3b8" }}>{groupes.length} groupes · données Excel intégrées</p>
+          </div>
+          <button onClick={onClose} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:"#64748b" }}>×</button>
+        </div>
+        <input placeholder="🔍 Nom, type ou formateur…" value={search} onChange={e=>setSearch(e.target.value)} style={{...iSm, marginBottom:10, padding:"5px 10px", fontSize:12}} />
+        <div style={{ overflowX:"auto" }}>
+          <table style={{ width:"100%", borderCollapse:"collapse", fontSize:11 }}>
+            <thead>
+              <tr style={{ borderBottom:"2px solid #e2e8f0" }}>
+                {["Groupe","Type","Eff.","Jour préf.","Formateurs (A / B / C)","Actions"].map(h => (
+                  <th key={h} style={{ padding:"5px", textAlign:"left", color:"#64748b", fontWeight:600, whiteSpace:"nowrap" }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(g => (
+                <tr key={g.id} style={{ borderBottom:"1px solid #f1f5f9" }}>
+                  {editing===g.id ? (
+                    <>
+                      <td style={{padding:2}}><input value={form.nom} onChange={e=>setForm({...form,nom:e.target.value})} style={iSm}/></td>
+                      <td style={{padding:2}}><select value={form.type} onChange={e=>setForm({...form,type:e.target.value})} style={iSm}>{ALL_TYPES.map(t=><option key={t}>{t}</option>)}</select></td>
+                      <td style={{padding:2}}><input type="number" min="1" max="20" value={form.effectif} onChange={e=>setForm({...form,effectif:e.target.value})} style={{...iSm,width:48}}/></td>
+                      <td style={{padding:2}}><select value={form.jourPreferentiel||""} onChange={e=>setForm({...form,jourPreferentiel:e.target.value||null})} style={iSm}>{ALL_JOURS_OPT.map(j=><option key={j} value={j}>{j||"— AFC"}</option>)}</select></td>
+                      <td style={{padding:2}}><input value={fRaw} onChange={e=>setFRaw(e.target.value)} style={iSm} placeholder="Nom A / Nom B"/></td>
+                      <td style={{padding:2,whiteSpace:"nowrap"}}><button onClick={save} style={bSm}>✓</button><button onClick={()=>setEditing(null)} style={{...bSm,background:"#f1f5f9",color:"#475569"}}>✗</button></td>
+                    </>
+                  ) : (
+                    <>
+                      <td style={{padding:"4px 5px"}}><TypeBadge type={g.type}/> <span style={{marginLeft:3}}>{g.nom}</span></td>
+                      <td style={{padding:"4px 5px"}}>{g.type}</td>
+                      <td style={{padding:"4px 5px",textAlign:"center"}}>{g.effectif}</td>
+                      <td style={{padding:"4px 5px"}}>{g.jourPreferentiel||<em style={{color:"#94a3b8"}}>AFC</em>}</td>
+                      <td style={{padding:"4px 5px",maxWidth:230}}><span style={{fontSize:10.5}} title={(g.formateursList||[]).join(" / ")}>{(g.formateursList||[]).join(" / ").slice(0,42)}{(g.formateursList||[]).join(" / ").length>42?"…":""}</span></td>
+                      <td style={{padding:"4px 5px",whiteSpace:"nowrap"}}>
+                        <button onClick={()=>startEdit(g)} style={bSm}>✎</button>
+                        <button onClick={()=>setGroupes(groupes.filter(x=>x.id!==g.id))} style={{...bSm,background:"#fef2f2",color:"#dc2626"}}>🗑</button>
+                      </td>
+                    </>
+                  )}
+                </tr>
+              ))}
+              {editing==="new" && (
+                <tr style={{background:"#f0fdf4"}}>
+                  <td style={{padding:2}}><input value={form.nom} onChange={e=>setForm({...form,nom:e.target.value})} style={iSm} placeholder="Nom" autoFocus/></td>
+                  <td style={{padding:2}}><select value={form.type} onChange={e=>setForm({...form,type:e.target.value})} style={iSm}>{ALL_TYPES.map(t=><option key={t}>{t}</option>)}</select></td>
+                  <td style={{padding:2}}><input type="number" min="1" max="20" value={form.effectif} onChange={e=>setForm({...form,effectif:e.target.value})} style={{...iSm,width:48}}/></td>
+                  <td style={{padding:2}}><select value={form.jourPreferentiel||""} onChange={e=>setForm({...form,jourPreferentiel:e.target.value||null})} style={iSm}>{ALL_JOURS_OPT.map(j=><option key={j} value={j}>{j||"— AFC"}</option>)}</select></td>
+                  <td style={{padding:2}}><input value={fRaw} onChange={e=>setFRaw(e.target.value)} style={iSm} placeholder="Nom A / Nom B"/></td>
+                  <td style={{padding:2,whiteSpace:"nowrap"}}><button onClick={save} style={bSm}>✓</button><button onClick={()=>setEditing(null)} style={{...bSm,background:"#f1f5f9",color:"#475569"}}>✗</button></td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        {editing!=="new" && (
+          <button onClick={startNew} style={{ marginTop:10, padding:"6px 14px", background:"#0f172a", color:"#fff", border:"none", borderRadius:7, cursor:"pointer", fontSize:11.5, fontWeight:600 }}>
+            + Ajouter un groupe
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── MODAL RÉCURRENCE ─────────────────────────────────────────────────────────
+function RecurrenceModal({ weekOffset, onApply, onClose }) {
+  const [mode, setMode]     = useState("semaine");
+  const [nb, setNb]         = useState(4);
+  const [jours, setJours]   = useState([]);
+  const toggle = j => setJours(p => p.includes(j)?p.filter(x=>x!==j):[...p,j]);
+  return (
+    <div style={{ position:"fixed", inset:0, background:"rgba(15,23,42,0.5)", zIndex:1000, display:"flex", alignItems:"center", justifyContent:"center" }} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{ background:"#fff", borderRadius:14, padding:24, width:410, boxShadow:"0 20px 60px rgba(0,0,0,0.18)" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:14 }}>
+          <h2 style={{ margin:0, fontSize:16, color:"#0f172a" }}>🔁 Récurrence</h2>
+          <button onClick={onClose} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:"#64748b" }}>×</button>
+        </div>
+        <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#374151", marginBottom:5 }}>Mode</label>
+        <div style={{ display:"flex", gap:6, marginBottom:12 }}>
+          {[["semaine","Semaine complète"],["jours","Jours spécifiques"]].map(([v,l]) => (
+            <button key={v} onClick={()=>setMode(v)} style={{ flex:1, padding:"7px", borderRadius:8, cursor:"pointer", fontSize:11, fontWeight:600, border:mode===v?"2px solid #2563eb":"1px solid #cbd5e1", background:mode===v?"#eff6ff":"#fff", color:mode===v?"#1e40af":"#475569" }}>{l}</button>
+          ))}
+        </div>
+        {mode==="jours" && (
+          <div style={{ marginBottom:12 }}>
+            <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#374151", marginBottom:5 }}>Jours à répliquer</label>
+            <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>
+              {JOURS.map(j => (
+                <button key={j} onClick={()=>toggle(j)} style={{ padding:"3px 9px", borderRadius:7, cursor:"pointer", fontSize:10.5, fontWeight:600, border:jours.includes(j)?"2px solid #2563eb":"1px solid #cbd5e1", background:jours.includes(j)?"#eff6ff":"#f8fafc", color:jours.includes(j)?"#1e40af":"#475569" }}>{j}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div style={{ marginBottom:16 }}>
+          <label style={{ display:"block", fontSize:11, fontWeight:600, color:"#374151", marginBottom:5 }}>Nombre de semaines : <strong>{nb}</strong></label>
+          <input type="range" min={1} max={20} value={nb} onChange={e=>setNb(Number(e.target.value))} style={{ width:"100%" }}/>
+          <p style={{ fontSize:10, color:"#94a3b8", margin:"3px 0 0" }}>S{weekOffset+1} → S{weekOffset+nb}</p>
+        </div>
+        <div style={{ display:"flex", gap:6 }}>
+          <button onClick={onClose} style={{ flex:1, padding:"8px", border:"1px solid #e2e8f0", borderRadius:8, cursor:"pointer", background:"#f8fafc", color:"#475569", fontWeight:600, fontSize:11 }}>Annuler</button>
+          <button onClick={()=>{onApply({mode,nbSemaines:nb,joursSelected:jours});onClose();}} disabled={mode==="jours"&&jours.length===0}
+            style={{ flex:2, padding:"8px", border:"none", borderRadius:8, cursor:"pointer", background:"#2563eb", color:"#fff", fontWeight:700, fontSize:11, opacity:mode==="jours"&&jours.length===0?0.5:1 }}>
+            ✅ Appliquer
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── STYLES COMMUNS ───────────────────────────────────────────────────────────
+const navBtn = { padding:"4px 11px", background:"#f1f5f9", border:"1px solid #e2e8f0", borderRadius:6, cursor:"pointer", fontSize:13, color:"#475569", fontWeight:600 };
+const actBtn = { padding:"5px 11px", background:"#f1f5f9", border:"1px solid #e2e8f0", borderRadius:7, cursor:"pointer", fontSize:11, fontWeight:600, color:"#0f172a" };
+const hCell  = { padding:"8px 7px", background:"#0f172a", color:"#fff", display:"flex", justifyContent:"center", fontSize:11, fontWeight:600 };
+
+// ─── APP PRINCIPALE ───────────────────────────────────────────────────────────
+export default function PlanningApp() {
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [plan, setPlan]             = useState(initPlan);
+  const [groupes, setGroupes]       = useState(DEFAULT_GROUPES);
+  const [alerts, setAlerts]         = useState([]);
+  const [siteFilter, setSiteFilter] = useState("ALL");
+  const [creneauFilter, setCFilter] = useState("Tous");
+  const [showGroupes, setShowGroupes]       = useState(false);
+  const [showRecurrence, setShowRecurrence] = useState(false);
+  const [dragOver, setDragOver]     = useState(null);
+  const [loading, setLoading]       = useState(true);
+
+  const weekDates = useMemo(() => getWeekDates(weekOffset), [weekOffset]);
+  const weekLabel = useMemo(() => fmtWeek(weekDates), [weekDates]);
+  const sKey      = useMemo(() => storeKey(weekOffset), [weekOffset]);
+
+  const creneauxAffiches = useMemo(() => {
+    if (creneauFilter === "Tous") return CRENEAUX;
+    return CRENEAUX.filter(c => c === creneauFilter);
+  }, [creneauFilter]);
+
+  // Chargement
+  useEffect(() => {
+    setLoading(true);
+    (async () => {
+      const sg = await load("planning-groupes-v3");
+      const sp = await load(sKey);
+      if (sg) setGroupes(sg);
+      setPlan(sp?.plan ? ensurePlan(sp.plan) : initPlan());
+      setLoading(false);
+    })();
+  }, [sKey]);
+
+  // Sauvegarde auto
+  useEffect(() => {
+    if (!loading) {
+      save(sKey, { plan });
+      save("planning-groupes-v3", groupes);
+    }
+  }, [plan, groupes, sKey, loading]);
+
+  const filteredSalles = useMemo(() =>
+    siteFilter === "ALL" ? SALLES : SALLES.filter(s => s.site === siteFilter),
+    [siteFilter]
+  );
+
+  // ── Affectation auto ──
+  const handleAutoAffect = () => {
+    const { plan: p, alerts: a } = autoAffect(groupes);
+    setPlan(p);
+    setAlerts(a.length ? a : ["✅ Affectation automatique réussie — tous les groupes ont été placés."]);
+  };
+
+  // ── Récurrence ──
+  const handleRecurrence = async ({ mode, nbSemaines, joursSelected }) => {
+    for (let i = 1; i <= nbSemaines; i++) {
+      const tk = storeKey(weekOffset + i);
+      const ex = await load(tk);
+      const tp = ensurePlan(ex?.plan || {});
+      const ja = mode === "semaine" ? JOURS : joursSelected;
+      ja.forEach(jour => {
+        CRENEAUX.forEach(c => {
+          Object.keys(plan[jour]?.[c] || {}).forEach(sid => {
+            if (!tp[jour][c][sid]) tp[jour][c][sid] = { ...plan[jour][c][sid] };
+          });
+        });
+      });
+      await save(tk, { plan: tp });
+    }
+    setAlerts([`✅ Récurrence appliquée sur ${nbSemaines} semaine${nbSemaines>1?"s":""}.`]);
+  };
+
+  // ── Clear slot ──
+  const clearSlot = (jour, creneau, salleId) => {
+    const np = JSON.parse(JSON.stringify(plan));
+    if (!np[jour]?.[creneau]?.[salleId]) return;
+    if (creneau === "Journée") clearJournee(np, jour, salleId);
+    else delete np[jour][creneau][salleId];
+    setPlan(np);
+  };
+
+  // ── Déverrouillage depuis la grille ──
+  const handleUnlock = (jour, creneau, salleId, formateur) => {
+    const np = JSON.parse(JSON.stringify(plan));
+    if (!np[jour]?.[creneau]?.[salleId]) return;
+    np[jour][creneau][salleId].formateurSelectionne = formateur;
+    if (creneau === "Journée") {
+      CRENEAUX_DEMI.forEach(c => {
+        if (np[jour]?.[c]?.[salleId]) np[jour][c][salleId].formateurSelectionne = formateur;
+      });
+    }
+    setPlan(np);
+  };
+
+  // ── Sélection formateur dans la palette → déverrouille dans les groupes ──
+  const handlePaletteSelect = (groupeId, formateur) => {
+    setGroupes(groupes.map(g => g.id === groupeId ? { ...g, formateurSelectionne: formateur } : g));
+  };
+
+  // ── Drop ──
+  const handleDrop = (targetJour, targetCreneau, targetSalleId, e) => {
+    e.preventDefault();
+    setDragOver(null);
+    try {
+      const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+      const np = ensurePlan(JSON.parse(JSON.stringify(plan)));
+      const salle = SALLES.find(s => s.id === targetSalleId);
+
+      if (data.groupeId) {
+        const groupe = groupes.find(g => g.id === data.groupeId);
+        if (!groupe || !groupe.formateurSelectionne) return;
+        if (!salle || salle.capacite < groupe.effectif) { setAlerts([`🔴 Capacité insuffisante : ${salle?.nom} (${salle?.capacite} pl.) < effectif ${groupe.effectif}`]); return; }
+        if (!isSlotFree(np, targetJour, targetCreneau, targetSalleId)) { setAlerts([`⚠️ Créneau déjà occupé — ${salle.nom}`]); return; }
+        if (targetCreneau === "Journée") placeJournee(np, targetJour, targetSalleId, groupe);
+        else np[targetJour][targetCreneau][targetSalleId] = { ...groupe };
+      } else {
+        const { jour:sj, creneau:sc, salleId:ss } = data;
+        if (sj===targetJour && sc===targetCreneau && ss===targetSalleId) return;
+        const moving = np[sj]?.[sc]?.[ss];
+        if (!moving || moving._shadow) return;
+        if (!salle || salle.capacite < moving.effectif) { setAlerts([`🔴 Capacité insuffisante : ${salle?.nom} (${salle?.capacite} pl.) < effectif ${moving.effectif}`]); return; }
+
+        const displaced = np[targetJour]?.[targetCreneau]?.[targetSalleId];
+
+        // Nettoyer la source
+        if (sc === "Journée") clearJournee(np, sj, ss);
+        else delete np[sj][sc][ss];
+
+        // Nettoyer la cible
+        if (displaced && !displaced._shadow) {
+          if (targetCreneau === "Journée") clearJournee(np, targetJour, targetSalleId);
+          else delete np[targetJour][targetCreneau][targetSalleId];
+          // Remettre displaced à la source
+          if (sc === "Journée") placeJournee(np, sj, ss, displaced);
+          else np[sj][sc][ss] = displaced;
+        }
+
+        // Poser moving à la cible
+        if (targetCreneau === "Journée") placeJournee(np, targetJour, targetSalleId, moving);
+        else np[targetJour][targetCreneau][targetSalleId] = { ...moving };
+      }
+      setPlan(np);
+      setAlerts([]);
+    } catch (err) { console.error(err); }
+  };
+
+  if (loading) return (
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"center", minHeight:300, color:"#94a3b8", fontSize:14 }}>
+      Chargement du planning…
+    </div>
+  );
+
+  // Hauteur de cellule
+  const cellH = (c) => c === "Journée" ? 136 : 62;
+
+  return (
+    <div style={{ fontFamily:"'Segoe UI',system-ui,sans-serif", padding:14, background:"#f3f5f8", minHeight:"100vh" }}>
+
+      {/* EN-TÊTE */}
+      <div style={{ background:"#0f172a", color:"#fff", borderRadius:12, padding:"12px 18px", marginBottom:11, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+        <div>
+          <div style={{ fontWeight:800, fontSize:17, letterSpacing:-0.5 }}>🏫 Planning Salles</div>
+          <div style={{ fontSize:10, color:"#94a3b8", marginTop:2 }}>CASABONA &amp; BABET · {groupes.length} groupes · 🔒 Verrou formateur actif</div>
+        </div>
+        <div style={{ display:"flex", gap:5 }}>
+          <div style={{ background:"#ea580c", borderRadius:7, padding:"3px 10px", fontSize:10, fontWeight:700 }}>● CASABONA S1–S5</div>
+          <div style={{ background:"#2563eb", borderRadius:7, padding:"3px 10px", fontSize:10, fontWeight:700 }}>● BABET S6–S11</div>
+        </div>
+      </div>
+
+      {/* BARRE D'OUTILS */}
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", background:"#fff", borderRadius:10, padding:"8px 13px", border:"1px solid #e2e5ea", marginBottom:10, flexWrap:"wrap", gap:8 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+          <button onClick={()=>setWeekOffset(w=>w-1)} style={navBtn}>◀</button>
+          <span style={{ fontWeight:700, fontSize:12, minWidth:215, textAlign:"center", color:"#1e293b" }}>{weekLabel}</span>
+          <button onClick={()=>setWeekOffset(w=>w+1)} style={navBtn}>▶</button>
+          <button onClick={()=>setWeekOffset(0)} style={{...navBtn,fontSize:10,padding:"3px 8px"}}>Auj.</button>
+        </div>
+
+        <div style={{ display:"flex", gap:5, alignItems:"center", flexWrap:"wrap" }}>
+          <span style={{ fontSize:10.5, color:"#64748b", fontWeight:600 }}>Site :</span>
+          {[["ALL","Tous"],[SITES.CASABONA,"Casa"],[SITES.BABET,"Babet"]].map(([v,l]) => (
+            <button key={v} onClick={()=>setSiteFilter(v)} style={{ padding:"3px 9px", borderRadius:6, fontSize:10, fontWeight:600, border:siteFilter===v?"2px solid #0f172a":"1px solid #cbd5e1", background:siteFilter===v?"#0f172a":"#fff", color:siteFilter===v?"#fff":"#475569", cursor:"pointer" }}>{l}</button>
+          ))}
+          <span style={{ fontSize:10.5, color:"#64748b", fontWeight:600, marginLeft:3 }}>Créneau :</span>
+          {["Tous","Matin","Après-midi","Journée"].map(v => (
+            <button key={v} onClick={()=>setCFilter(v)} style={{ padding:"3px 9px", borderRadius:6, fontSize:10, fontWeight:600, border:creneauFilter===v?"2px solid #7c3aed":"1px solid #cbd5e1", background:creneauFilter===v?"#7c3aed":"#fff", color:creneauFilter===v?"#fff":"#475569", cursor:"pointer" }}>
+              {v === "Journée" ? "📅 Journée" : v}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ display:"flex", gap:5 }}>
+          <button onClick={()=>setShowGroupes(true)} style={actBtn}>👥 Groupes</button>
+          <button onClick={handleAutoAffect} style={{...actBtn,background:"#16a34a",color:"#fff",border:"none"}}>⚡ Auto</button>
+          <button onClick={()=>setShowRecurrence(true)} style={{...actBtn,background:"#7c3aed",color:"#fff",border:"none"}}>🔁 Récurrence</button>
+          <button onClick={()=>{setPlan(initPlan());setAlerts([]);}} style={{...actBtn,background:"#fef2f2",color:"#dc2626",borderColor:"#fecaca"}}>🗑 Vider</button>
+        </div>
+      </div>
+
+      <StatsBanner plan={plan} />
+      <AlertPanel alerts={alerts} onClose={()=>setAlerts([])} />
+
+      {/* LAYOUT */}
+      <div style={{ display:"flex", gap:10, alignItems:"flex-start" }}>
+        <GroupePalette groupes={groupes} plan={plan} onSelectFormateur={handlePaletteSelect} />
+
+        {/* GRILLE */}
+        <div style={{ flex:1, overflowX:"auto" }}>
+          <div style={{
+            display:"grid",
+            gridTemplateColumns:`90px repeat(${filteredSalles.length}, minmax(112px,1fr))`,
+            background:"#fff", borderRadius:10, border:"1px solid #e2e5ea", overflow:"hidden",
+          }}>
+            {/* En-têtes colonnes */}
+            <div style={hCell}/>
+            {filteredSalles.map(s => (
+              <div key={s.id} style={{ ...hCell, flexDirection:"column", alignItems:"center", borderLeft:`3px solid ${s.site===SITES.CASABONA?"#ea580c":"#2563eb"}` }}>
+                <div style={{ fontWeight:700, fontSize:11 }}>{s.nom}</div>
+                <div style={{ fontSize:9, color:"#94a3b8" }}>{s.capacite} pl. · {s.site==="CASABONA"?"Casa":"Babet"}</div>
+              </div>
+            ))}
+
+            {/* Lignes jour × créneau */}
+            {JOURS.map((jour, ji) =>
+              creneauxAffiches.map((creneau, ci) => {
+                const isEven    = ji % 2 === 0;
+                const isJournee = creneau === "Journée";
+                const isFirstOfDay = ci === 0;
+                const h  = cellH(creneau);
+                const bg = isJournee ? (isEven ? "#f0f7ff" : "#e8f2ff") : (isEven ? "#f8fafc" : "#fff");
+                const labelColor = isJournee ? "#1d4ed8" : "#64748b";
+
+                return [
+                  // Label ligne
+                  <div key={`lbl-${jour}-${creneau}`} style={{ padding:"5px 8px", background:bg, borderTop:isFirstOfDay?"2px solid #e2e8f0":"1px solid #f1f5f9", borderRight:"1px solid #e2e8f0", display:"flex", flexDirection:"column", justifyContent:"center", minHeight:h }}>
+                    {isFirstOfDay && <div style={{ fontWeight:800, fontSize:11, color:"#0f172a" }}>{jour}</div>}
+                    {isFirstOfDay && <div style={{ fontSize:8.5, color:"#cbd5e1" }}>{fmtDate(weekDates[ji])}</div>}
+                    <div style={{ fontSize:9, fontWeight:isJournee?700:400, color:labelColor, marginTop:isFirstOfDay?2:0 }}>
+                      {isJournee ? "📅 Journée" : creneau}
+                    </div>
+                  </div>,
+
+                  // Cellules
+                  ...filteredSalles.map(salle => {
+                    const slotData = plan[jour]?.[creneau]?.[salle.id] || null;
+                    const isDO = dragOver?.jour===jour && dragOver?.creneau===creneau && dragOver?.salleId===salle.id;
+                    return (
+                      <div key={`${jour}-${creneau}-${salle.id}`}
+                        onDragOver={e=>{e.preventDefault();setDragOver({jour,creneau,salleId:salle.id});}}
+                        onDragLeave={()=>setDragOver(null)}
+                        onDrop={e=>handleDrop(jour,creneau,salle.id,e)}
+                        style={{ padding:3, background:isDO?"#dbeafe":bg, borderTop:isFirstOfDay?"2px solid #e2e8f0":"1px solid #f1f5f9", borderRight:"1px solid #f1f5f9", transition:"background 0.1s", minHeight:h }}
+                      >
+                        <SlotCard
+                          data={slotData}
+                          salleId={salle.id}
+                          jour={jour}
+                          creneau={creneau}
+                          isJournee={isJournee}
+                          onClear={()=>clearSlot(jour,creneau,salle.id)}
+                          onUnlock={f=>handleUnlock(jour,creneau,salle.id,f)}
+                        />
+                      </div>
+                    );
+                  }),
+                ];
+              })
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* LÉGENDE */}
+      <div style={{ marginTop:11, display:"flex", gap:9, alignItems:"center", flexWrap:"wrap", background:"#fff", borderRadius:8, padding:"7px 13px", border:"1px solid #e2e5ea", fontSize:10.5, color:"#64748b" }}>
+        <span style={{ fontWeight:700, color:"#0f172a" }}>Légende :</span>
+        {Object.entries(TYPE_COLORS).filter(([k])=>k!=="DEFAULT").map(([type,c]) => (
+          <span key={type} style={{ display:"flex", alignItems:"center", gap:3 }}>
+            <span style={{ width:10,height:10,borderRadius:3,background:c.bg,border:`2px solid ${c.border}`,display:"inline-block" }}/>
+            {type}
+          </span>
+        ))}
+        <span style={{ display:"flex", alignItems:"center", gap:3 }}>🔒 Verrouillé</span>
+        <span style={{ display:"flex", alignItems:"center", gap:3 }}>🔓 Prêt / draggable</span>
+        <span style={{ display:"flex", alignItems:"center", gap:3 }}>
+          <span style={{ width:10,height:10,borderRadius:2,background:"#e8f2ff",border:"2px solid #1d4ed8",display:"inline-block" }}/>
+          📅 Journée entière
+        </span>
+        <span style={{ marginLeft:"auto", fontStyle:"italic", color:"#94a3b8" }}>
+          Cliquer 🔒 → choisir + cocher → déverrouille · Journée = Matin+Après-midi fusionnés
+        </span>
+      </div>
+
+      {showGroupes && <EditGroupeModal groupes={groupes} setGroupes={setGroupes} onClose={()=>setShowGroupes(false)}/>}
+      {showRecurrence && <RecurrenceModal weekOffset={weekOffset} onApply={handleRecurrence} onClose={()=>setShowRecurrence(false)}/>}
+    </div>
+  );
+}
