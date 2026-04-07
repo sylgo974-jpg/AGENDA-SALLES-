@@ -1,2606 +1,1103 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Planning Salles — Centre de Formation</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      /* Couleurs principales */
-      --bg-app: #f8f9fc;
-      --bg-card: #ffffff;
-      --bg-muted: #f3f4f8;
-      --bg-hover: #eef0f5;
-      
-      /* Texte */
-      --text-primary: #1a1d26;
-      --text-secondary: #5c6370;
-      --text-muted: #8b919e;
-      
-      /* Bordures */
-      --border-light: #e4e7ed;
-      --border-medium: #d1d5dc;
-      
-      /* Accents - Sites */
-      --casabona-bg: #fff4eb;
-      --casabona-border: #f97316;
-      --casabona-text: #c2410c;
-      --babet-bg: #eff6ff;
-      --babet-border: #3b82f6;
-      --babet-text: #1d4ed8;
-      
-      /* Formations */
-      --tsmel-bg: #dbeafe;
-      --tsmel-border: #3b82f6;
-      --tsmel-text: #1e40af;
-      --afc-bg: #ffedd5;
-      --afc-border: #f97316;
-      --afc-text: #c2410c;
-      --other-bg: #fef9c3;
-      --other-border: #eab308;
-      --other-text: #a16207;
-      
-      /* États */
-      --success-bg: #dcfce7;
-      --success-border: #22c55e;
-      --success-text: #15803d;
-      --warning-bg: #fef3c7;
-      --warning-border: #f59e0b;
-      --warning-text: #b45309;
-      --danger-bg: #fee2e2;
-      --danger-border: #ef4444;
-      --danger-text: #dc2626;
-      --info-bg: #e0f2fe;
-      --info-border: #0ea5e9;
-      --info-text: #0369a1;
-      
-      /* Journée entière */
-      --journee-bg: #f0f9ff;
-      --journee-border: #0284c7;
-      
-      /* Ombres */
-      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-      --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
-      --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
-      
-      /* Transitions */
-      --transition-fast: 0.12s ease;
-      --transition-normal: 0.2s ease;
-    }
-    
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    
-    body {
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-app);
-      color: var(--text-primary);
-      font-size: 14px;
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-    
-    /* ============================================
-       LAYOUT PRINCIPAL
-       ============================================ */
-    .app {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-    
-    /* Header */
-    .header {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-light);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: var(--shadow-sm);
-    }
-    
-    .logo {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .logo-icon {
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(135deg, var(--casabona-border), var(--babet-border));
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 16px;
-    }
-    
-    .logo span {
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-    
-    /* Navigation semaine */
-    .week-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-muted);
-      padding: 4px;
-      border-radius: 10px;
-    }
-    
-    .week-nav button {
-      background: transparent;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: var(--transition-fast);
-    }
-    
-    .week-nav button:hover {
-      background: var(--bg-card);
-      color: var(--text-primary);
-    }
-    
-    .week-nav button.active {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-    }
-    
-    .week-label {
-      font-size: 13px;
-      font-weight: 600;
-      min-width: 220px;
-      text-align: center;
-      color: var(--text-primary);
-    }
-    
-    /* Actions header */
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      margin-left: auto;
-    }
-    
-    /* Onglets */
-    .tabs {
-      display: flex;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-light);
-      padding: 0 20px;
-    }
-    
-    .tab {
-      padding: 12px 20px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: var(--transition-fast);
-      position: relative;
-    }
-    
-    .tab:hover {
-      color: var(--text-primary);
-      background: var(--bg-muted);
-    }
-    
-    .tab.active {
-      color: var(--text-primary);
-      border-bottom-color: var(--text-primary);
-    }
-    
-    .tab-badge {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      font-size: 10px;
-      font-weight: 600;
-      padding: 1px 5px;
-      border-radius: 8px;
-      min-width: 16px;
-      text-align: center;
-    }
-    
-    /* Main content */
-    .main-content {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-    }
-    
-    /* ============================================
-       SIDEBAR - GROUPES NON PLACÉS
-       ============================================ */
-    .sidebar {
-      width: 220px;
-      flex-shrink: 0;
-      background: var(--bg-card);
-      border-right: 1px solid var(--border-light);
-      overflow-y: auto;
-      padding: 16px;
-    }
-    
-    .sidebar-section {
-      margin-bottom: 20px;
-    }
-    
-    .sidebar-title {
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    
-    .sidebar-count {
-      background: var(--bg-muted);
-      padding: 2px 6px;
-      border-radius: 10px;
-      font-size: 10px;
-      color: var(--text-secondary);
-    }
-    
-    /* Carte groupe dans sidebar */
-    .group-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      cursor: grab;
-      transition: var(--transition-fast);
-      position: relative;
-    }
-    
-    .group-card:hover {
-      border-color: var(--border-medium);
-      box-shadow: var(--shadow-sm);
-      transform: translateY(-1px);
-    }
-    
-    .group-card.dragging {
-      opacity: 0.5;
-      transform: scale(0.98);
-    }
-    
-    .group-card.placed {
-      opacity: 0.35;
-      cursor: not-allowed;
-      pointer-events: none;
-    }
-    
-    .group-card-header {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    
-    .group-name {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    
-    .group-badge {
-      font-size: 9px;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-    
-    .group-badge.tsmel { background: var(--tsmel-bg); color: var(--tsmel-text); }
-    .group-badge.afc { background: var(--afc-bg); color: var(--afc-text); }
-    .group-badge.other { background: var(--other-bg); color: var(--other-text); }
-    
-    .group-meta {
-      font-size: 11px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .group-meta-icon {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-    
-    /* ============================================
-       ZONE PLANNING
-       ============================================ */
-    .planning-area {
-      flex: 1;
-      overflow: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    
-    /* Toolbar du planning */
-    .planning-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--bg-card);
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border-light);
-    }
-    
-    .filter-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .filter-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-    
-    .filter-buttons {
-      display: flex;
-      background: var(--bg-muted);
-      padding: 3px;
-      border-radius: 6px;
-    }
-    
-    .filter-btn {
-      background: transparent;
-      border: none;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      border-radius: 4px;
-      cursor: pointer;
-      transition: var(--transition-fast);
-    }
-    
-    .filter-btn:hover {
-      color: var(--text-primary);
-    }
-    
-    .filter-btn.active {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-    }
-    
-    .toolbar-stats {
-      margin-left: auto;
-      display: flex;
-      gap: 16px;
-    }
-    
-    .stat-item {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    
-    .stat-item strong {
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-    
-    /* Site Block */
-    .site-block {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-    
-    .site-header {
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid var(--border-light);
-    }
-    
-    .site-header.casabona {
-      background: var(--casabona-bg);
-      border-bottom-color: var(--casabona-border);
-    }
-    
-    .site-header.babet {
-      background: var(--babet-bg);
-      border-bottom-color: var(--babet-border);
-    }
-    
-    .site-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-    
-    .site-dot.casabona { background: var(--casabona-border); }
-    .site-dot.babet { background: var(--babet-border); }
-    
-    .site-name {
-      font-size: 13px;
-      font-weight: 600;
-    }
-    
-    .site-name.casabona { color: var(--casabona-text); }
-    .site-name.babet { color: var(--babet-text); }
-    
-    .site-stats {
-      margin-left: auto;
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-    
-    /* Grille Planning */
-    .planning-grid {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 700px;
-    }
-    
-    .planning-grid th,
-    .planning-grid td {
-      border: 1px solid var(--border-light);
-      padding: 0;
-    }
-    
-    .th-corner {
-      width: 100px;
-      background: var(--bg-muted);
-      padding: 10px;
-      vertical-align: bottom;
-    }
-    
-    .th-salle {
-      background: var(--bg-muted);
-      padding: 10px;
-      text-align: center;
-      min-width: 120px;
-    }
-    
-    .salle-name {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-    
-    .salle-cap {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-    
-    .row-header {
-      background: var(--bg-muted);
-      padding: 8px 10px;
-      vertical-align: middle;
-    }
-    
-    .row-header.journee {
-      background: var(--journee-bg);
-    }
-    
-    .row-day {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-    
-    .row-date {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 1px;
-    }
-    
-    .row-creneau {
-      font-size: 10px;
-      color: var(--text-secondary);
-      margin-top: 3px;
-    }
-    
-    .row-creneau.journee {
-      color: var(--journee-border);
-      font-weight: 500;
-    }
-    
-    /* Cellules slot */
-    .slot-cell {
-      padding: 4px;
-      vertical-align: top;
-      min-height: 60px;
-      transition: background var(--transition-fast);
-    }
-    
-    .slot-cell.drag-over {
-      background: var(--info-bg);
-    }
-    
-    .slot-cell.journee {
-      min-height: 80px;
-    }
-    
-    .slot-empty {
-      height: 100%;
-      min-height: 52px;
-      border: 1px dashed var(--border-light);
-      border-radius: 6px;
-      background: var(--bg-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      font-size: 10px;
-    }
-    
-    .slot-empty.journee {
-      min-height: 72px;
-    }
-    
-    /* Slot rempli */
-    .slot-filled {
-      border-radius: 6px;
-      padding: 8px 10px;
-      cursor: grab;
-      position: relative;
-      min-height: 52px;
-      transition: var(--transition-fast);
-    }
-    
-    .slot-filled:hover {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-md);
-    }
-    
-    .slot-filled.tsmel {
-      background: var(--tsmel-bg);
-      border: 1px solid var(--tsmel-border);
-    }
-    
-    .slot-filled.afc {
-      background: var(--afc-bg);
-      border: 1px solid var(--afc-border);
-    }
-    
-    .slot-filled.other {
-      background: var(--other-bg);
-      border: 1px solid var(--other-border);
-    }
-    
-    .slot-filled.journee {
-      min-height: 72px;
-      border-left-width: 3px;
-    }
-    
-    .slot-group-name {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 3px;
-    }
-    
-    .slot-formateur {
-      font-size: 10px;
-      color: var(--text-secondary);
-      margin-bottom: 2px;
-    }
-    
-    .slot-effectif {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-    
-    .slot-type-tag {
-      position: absolute;
-      top: 4px;
-      right: 24px;
-      font-size: 8px;
-      font-weight: 600;
-      padding: 2px 5px;
-      border-radius: 3px;
-      text-transform: uppercase;
-    }
-    
-    .slot-type-tag.tsmel { background: var(--tsmel-border); color: white; }
-    .slot-type-tag.afc { background: var(--afc-border); color: white; }
-    .slot-type-tag.other { background: var(--other-border); color: white; }
-    
-    .slot-delete {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text-muted);
-      font-size: 14px;
-      opacity: 0;
-      transition: var(--transition-fast);
-    }
-    
-    .slot-filled:hover .slot-delete {
-      opacity: 1;
-    }
-    
-    .slot-delete:hover {
-      color: var(--danger-text);
-    }
-    
-    /* ============================================
-       ALERTES
-       ============================================ */
-    .alert-bar {
-      background: var(--warning-bg);
-      border: 1px solid var(--warning-border);
-      border-radius: 8px;
-      padding: 10px 16px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--warning-text);
-    }
-    
-    .alert-bar.hidden {
-      display: none;
-    }
-    
-    .alert-icon {
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-    
-    .alert-content {
-      flex: 1;
-    }
-    
-    .alert-title {
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    
-    .alert-list {
-      margin: 0;
-      padding-left: 16px;
-    }
-    
-    .alert-close {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--warning-text);
-      font-size: 16px;
-    }
-    
-    /* ============================================
-       BOUTONS
-       ============================================ */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: var(--transition-fast);
-      border: 1px solid transparent;
-    }
-    
-    .btn-default {
-      background: var(--bg-card);
-      border-color: var(--border-medium);
-      color: var(--text-primary);
-    }
-    
-    .btn-default:hover {
-      background: var(--bg-muted);
-    }
-    
-    .btn-primary {
-      background: var(--text-primary);
-      color: var(--bg-card);
-    }
-    
-    .btn-primary:hover {
-      background: #2d3142;
-    }
-    
-    .btn-success {
-      background: var(--success-bg);
-      border-color: var(--success-border);
-      color: var(--success-text);
-    }
-    
-    .btn-success:hover {
-      background: #bbf7d0;
-    }
-    
-    .btn-danger {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
-    }
-    
-    .btn-danger:hover {
-      background: #fecaca;
-    }
-    
-    .btn-icon {
-      padding: 8px;
-    }
-    
-    /* ============================================
-       MODALES
-       ============================================ */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      opacity: 0;
-      visibility: hidden;
-      transition: var(--transition-normal);
-    }
-    
-    .modal-overlay.open {
-      opacity: 1;
-      visibility: visible;
-    }
-    
-    .modal {
-      background: var(--bg-card);
-      border-radius: 16px;
-      box-shadow: var(--shadow-lg);
-      width: 90%;
-      max-width: 600px;
-      max-height: 85vh;
-      overflow: hidden;
-      transform: translateY(20px);
-      transition: var(--transition-normal);
-    }
-    
-    .modal-overlay.open .modal {
-      transform: translateY(0);
-    }
-    
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    
-    .modal-title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-    
-    .modal-close {
-      background: none;
-      border: none;
-      font-size: 20px;
-      cursor: pointer;
-      color: var(--text-muted);
-      padding: 4px;
-    }
-    
-    .modal-close:hover {
-      color: var(--text-primary);
-    }
-    
-    .modal-body {
-      padding: 20px;
-      overflow-y: auto;
-      max-height: calc(85vh - 140px);
-    }
-    
-    .modal-footer {
-      padding: 16px 20px;
-      border-top: 1px solid var(--border-light);
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-    
-    /* Formulaires */
-    .form-row {
-      margin-bottom: 16px;
-    }
-    
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-    
-    .form-input,
-    .form-select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border-medium);
-      border-radius: 8px;
-      font-size: 13px;
-      font-family: inherit;
-      color: var(--text-primary);
-      background: var(--bg-card);
-      transition: var(--transition-fast);
-    }
-    
-    .form-input:focus,
-    .form-select:focus {
-      outline: none;
-      border-color: var(--babet-border);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-    }
-    
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    
-    /* ============================================
-       ONGLET RÉCURRENCES
-       ============================================ */
-    .recurrence-panel {
-      padding: 20px;
-    }
-    
-    .recurrence-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    
-    .recurrence-title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-    
-    .recurrence-list {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    
-    .recurrence-item {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    
-    .recurrence-item:last-child {
-      border-bottom: none;
-    }
-    
-    .recurrence-info {
-      flex: 1;
-    }
-    
-    .recurrence-name {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-    
-    .recurrence-desc {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-    
-    .recurrence-badge {
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 12px;
-      background: var(--info-bg);
-      color: var(--info-text);
-      border: 1px solid var(--info-border);
-    }
-    
-    .recurrence-delete {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text-muted);
-      padding: 6px;
-      border-radius: 6px;
-      transition: var(--transition-fast);
-    }
-    
-    .recurrence-delete:hover {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-    }
-    
-    .empty-state {
-      padding: 40px;
-      text-align: center;
-      color: var(--text-muted);
-    }
-    
-    .empty-state-icon {
-      font-size: 32px;
-      margin-bottom: 12px;
-    }
-    
-    .empty-state-text {
-      font-size: 13px;
-    }
-    
-    /* ============================================
-       ONGLET GROUPES (CRUD)
-       ============================================ */
-    .groupes-panel {
-      padding: 20px;
-    }
-    
-    .groupes-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    
-    .groupes-title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-    
-    .groupes-table-wrap {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    
-    .groupes-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    
-    .groupes-table th {
-      text-align: left;
-      padding: 12px 14px;
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
-      background: var(--bg-muted);
-      border-bottom: 1px solid var(--border-light);
-    }
-    
-    .groupes-table td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border-light);
-      font-size: 13px;
-    }
-    
-    .groupes-table tr:last-child td {
-      border-bottom: none;
-    }
-    
-    .groupes-table tr:hover td {
-      background: var(--bg-muted);
-    }
-    
-    .formateur-tag {
-      display: inline-block;
-      padding: 3px 8px;
-      background: var(--bg-muted);
-      border-radius: 4px;
-      font-size: 11px;
-      margin: 2px;
-    }
-    
-    .priority-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 10px;
-      font-weight: 500;
-    }
-    
-    .priority-chip.casabona {
-      background: var(--casabona-bg);
-      color: var(--casabona-text);
-    }
-    
-    .priority-chip.babet {
-      background: var(--babet-bg);
-      color: var(--babet-text);
-    }
-    
-    .action-btns {
-      display: flex;
-      gap: 6px;
-    }
-    
-    .action-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 6px;
-      color: var(--text-muted);
-      transition: var(--transition-fast);
-    }
-    
-    .action-btn:hover {
-      background: var(--bg-muted);
-      color: var(--text-primary);
-    }
-    
-    .action-btn.delete:hover {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-    }
-    
-    /* ============================================
-       ONGLET SALLES (CRUD)
-       ============================================ */
-    .salles-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 16px;
-    }
-    
-    .salle-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 16px;
-      position: relative;
-    }
-    
-    .salle-card.casabona {
-      border-left: 3px solid var(--casabona-border);
-    }
-    
-    .salle-card.babet {
-      border-left: 3px solid var(--babet-border);
-    }
-    
-    .salle-card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    
-    .salle-card-name {
-      font-size: 14px;
-      font-weight: 600;
-    }
-    
-    .salle-card-site {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    
-    .salle-card-site.casabona {
-      background: var(--casabona-bg);
-      color: var(--casabona-text);
-    }
-    
-    .salle-card-site.babet {
-      background: var(--babet-bg);
-      color: var(--babet-text);
-    }
-    
-    .salle-card-cap {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-    
-    .salle-card-cap span {
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-secondary);
-    }
-    
-    .salle-card-actions {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-    }
-    
-    /* ============================================
-       LÉGENDE
-       ============================================ */
-    .legend-bar {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 10px 16px;
-      background: var(--bg-card);
-      border-top: 1px solid var(--border-light);
-      flex-wrap: wrap;
-    }
-    
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-    
-    .legend-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-    }
-    
-    .legend-dot.tsmel { background: var(--tsmel-bg); border: 1px solid var(--tsmel-border); }
-    .legend-dot.afc { background: var(--afc-bg); border: 1px solid var(--afc-border); }
-    .legend-dot.other { background: var(--other-bg); border: 1px solid var(--other-border); }
-    .legend-dot.journee { background: var(--journee-bg); border: 2px solid var(--journee-border); }
-    
-    /* ============================================
-       TAB CONTENT VISIBILITY
-       ============================================ */
-    .tab-content {
-      display: none;
-      flex: 1;
-      overflow: hidden;
-    }
-    
-    .tab-content.active {
-      display: flex;
-    }
-    
-    .tab-content-full {
-      display: none;
-      flex: 1;
-      overflow: auto;
-    }
-    
-    .tab-content-full.active {
-      display: block;
-    }
-    
-    /* ============================================
-       SCROLLBAR STYLING
-       ============================================ */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    
-    ::-webkit-scrollbar-track {
-      background: var(--bg-muted);
-    }
-    
-    ::-webkit-scrollbar-thumb {
-      background: var(--border-medium);
-      border-radius: 4px;
-    }
-    
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--text-muted);
-    }
-    
-    /* ============================================
-       RESPONSIVE
-       ============================================ */
-    @media (max-width: 768px) {
-      .sidebar {
-        display: none;
-      }
-      
-      .header {
-        padding: 10px 12px;
-      }
-      
-      .week-label {
-        min-width: auto;
-        font-size: 12px;
-      }
-      
-      .toolbar-stats {
-        display: none;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planning Salles — Centre de Formation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f5f7;
+  --bg-card: #ffffff;
+  --bg-muted: #f0f1f4;
+  --bg-hover: #e8eaee;
+  --text: #1a1d26;
+  --text-2: #5c6370;
+  --text-3: #9ca3af;
+  --border: #e2e5eb;
+  --border-2: #cdd1d9;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.07);
+  --radius: 8px;
+  --radius-lg: 12px;
+  /* Sites */
+  --casa-bg: #fff4eb; --casa-bd: #f97316; --casa-tx: #c2410c;
+  --babet-bg: #eff6ff; --babet-bd: #3b82f6; --babet-tx: #1d4ed8;
+  /* Formations */
+  --tsmel-bg:#dbeafe; --tsmel-bd:#2563eb; --tsmel-tx:#1e40af;
+  --afc-bg:#ffedd5;   --afc-bd:#ea580c;   --afc-tx:#9a3412;
+  --tle-bg:#fef9c3;   --tle-bd:#ca8a04;   --tle-tx:#854d0e;
+  --mum-bg:#dcfce7;   --mum-bd:#16a34a;   --mum-tx:#14532d;
+  --other-bg:#fdf4ff; --other-bd:#9333ea; --other-tx:#6b21a8;
+  /* Status */
+  --green-bg:#f0fdf4; --green-bd:#22c55e; --green-tx:#15803d;
+  --amber-bg:#fffbeb; --amber-bd:#f59e0b; --amber-tx:#b45309;
+  --red-bg:#fef2f2;   --red-bd:#ef4444;   --red-tx:#dc2626;
+  --blue-bg:#eff6ff;  --blue-bd:#3b82f6;  --blue-tx:#1d4ed8;
+  /* Journée */
+  --jour-bg:#f0f9ff; --jour-bd:#0ea5e9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;min-height:100vh}
+
+/* ── APP SHELL ── */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:9px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0;box-shadow:var(--shadow-sm);z-index:50}
+.logo{font-size:15px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--casa-bd),var(--babet-bd));border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.logo span{color:var(--text-2);font-weight:500}
+.week-nav{display:flex;align-items:center;gap:4px;background:var(--bg-muted);border-radius:8px;padding:3px}
+.week-nav button{background:none;border:none;padding:4px 9px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:500;color:var(--text-2);transition:.12s}
+.week-nav button:hover,.week-nav button.active{background:var(--bg-card);color:var(--text);box-shadow:var(--shadow-sm)}
+.week-label{font-size:12px;font-weight:600;min-width:215px;text-align:center}
+.cr-toggle{display:flex;background:var(--bg-muted);border-radius:7px;padding:3px;gap:2px}
+.cr-btn{background:none;border:none;padding:4px 10px;font-size:11px;font-weight:500;color:var(--text-2);border-radius:5px;cursor:pointer;transition:.12s}
+.cr-btn.active{background:var(--bg-card);color:var(--text);box-shadow:var(--shadow-sm)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.stat{font-size:11px;color:var(--text-2);white-space:nowrap}
+.stat b{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius);font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border-2);background:var(--bg-card);color:var(--text);transition:.12s;font-family:inherit}
+.btn:hover{background:var(--bg-muted)}
+.btn-auto{background:var(--green-bg);border-color:var(--green-bd);color:var(--green-tx)}
+.btn-auto:hover{background:#bbf7d0}
+.btn-clr{background:var(--red-bg);border-color:var(--red-bd);color:var(--red-tx)}
+.btn-clr:hover{background:#fecaca}
+
+/* ── TABS ── */
+.tabs{background:var(--bg-card);border-bottom:1px solid var(--border);display:flex;flex-shrink:0;padding:0 12px}
+.tab{padding:9px 16px;font-size:12px;font-weight:500;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;transition:.12s;position:relative;white-space:nowrap}
+.tab:hover:not(.active){color:var(--text);background:var(--bg-muted)}
+.tab.active{color:var(--text);border-bottom-color:var(--text)}
+.tab-badge{position:absolute;top:6px;right:4px;background:var(--red-bg);color:var(--red-tx);font-size:9px;font-weight:600;padding:1px 5px;border-radius:8px;min-width:14px;text-align:center}
+
+/* ── ALERT ── */
+.alert-bar{background:var(--amber-bg);border-bottom:1px solid var(--amber-bd);padding:7px 16px;font-size:11px;color:var(--amber-tx);display:flex;align-items:flex-start;gap:8px;flex-shrink:0}
+.alert-bar.error{background:var(--red-bg);border-color:var(--red-bd);color:var(--red-tx)}
+.alert-bar ul{margin:0;padding-left:16px}
+.alert-close{margin-left:auto;background:none;border:none;cursor:pointer;font-size:16px;color:inherit;line-height:1;padding:0 2px}
+
+/* ── MAIN LAYOUT ── */
+.main{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:185px;flex-shrink:0;background:var(--bg-card);border-right:1px solid var(--border);overflow-y:auto;padding:10px}
+.sbar-hd{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text-3);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sbar-cnt{font-size:9px;background:var(--bg-muted);padding:1px 6px;border-radius:8px;color:var(--text-2)}
+.gc{border:1px solid var(--border);border-radius:6px;padding:7px 9px;margin-bottom:5px;cursor:grab;background:var(--bg-card);transition:.12s}
+.gc:hover{border-color:var(--border-2);box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+.gc.placed{opacity:.3;cursor:not-allowed;pointer-events:none}
+.gc-top{display:flex;align-items:center;gap:5px;margin-bottom:2px}
+.gc-name{font-size:11px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc-sub{font-size:10px;color:var(--text-2)}
+.badge{font-size:9px;font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid;white-space:nowrap}
+
+/* ── GRID AREA ── */
+.grid-area{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+
+/* ── SITE BLOCK ── */
+.site-block{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
+.site-hd{padding:9px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.site-hd.casabona{background:var(--casa-bg);border-bottom-color:var(--casa-bd)}
+.site-hd.babet{background:var(--babet-bg);border-bottom-color:var(--babet-bd)}
+.site-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.site-nm{font-size:12px;font-weight:700;letter-spacing:.02em}
+.site-nm.casabona{color:var(--casa-tx)}
+.site-nm.babet{color:var(--babet-tx)}
+.site-info{font-size:10px;color:var(--text-2);margin-left:4px}
+
+/* ── PLANNING TABLE ── */
+.pgrid{width:100%;border-collapse:collapse;min-width:550px}
+.pgrid th,.pgrid td{border:1px solid var(--border)}
+.th-corner{width:82px;background:var(--bg-muted);padding:8px}
+.th-salle{background:var(--bg-muted);padding:7px 8px;text-align:center;min-width:115px}
+.th-salle-nm{font-size:11px;font-weight:600}
+.th-salle-sub{font-size:9px;color:var(--text-3);margin-top:1px}
+.row-lbl{background:var(--bg-muted);padding:6px 9px;vertical-align:top;white-space:nowrap}
+.row-lbl.jour-row{background:var(--jour-bg)}
+.row-day{font-size:11px;font-weight:700}
+.row-date{font-size:9px;color:var(--text-3)}
+.row-cr{font-size:10px;color:var(--text-2);margin-top:2px}
+.row-cr.jour-lbl{color:var(--jour-bd);font-weight:600}
+.day-sep{height:3px;background:var(--bg-muted)}
+.slot-td{padding:3px;vertical-align:top;min-width:112px}
+.slot-td.drag-over{background:var(--blue-bg)!important}
+.slot-empty{height:100%;min-height:46px;border-radius:5px;background:var(--bg-muted);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:10px}
+.slot-empty.jour-e{min-height:62px;border-color:#7dd3fc;color:var(--jour-bd)}
+.slot-blk{height:100%;min-height:46px;border-radius:5px;background:var(--bg-muted);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:9px}
+.slot-filled{border-radius:5px;padding:6px 8px;position:relative;cursor:grab;min-height:46px}
+.slot-filled:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.slot-filled.jour-f{min-height:62px;border-left-width:3px!important}
+.sf-row{display:flex;align-items:center;gap:4px;margin-bottom:2px}
+.sf-nm{font-size:10px;font-weight:700}
+.sf-form{font-size:9px;color:var(--text-2)}
+.sf-eff{font-size:9px;color:var(--text-3)}
+.btn-del{position:absolute;top:2px;right:3px;background:none;border:none;cursor:pointer;color:var(--text-3);font-size:14px;line-height:1;padding:1px 3px;border-radius:3px}
+.btn-del:hover{color:var(--red-tx);background:var(--red-bg)}
+
+/* ── LEGEND ── */
+.legend{display:flex;gap:12px;align-items:center;padding:6px 14px;background:var(--bg-card);border-top:1px solid var(--border);flex-wrap:wrap;flex-shrink:0}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-2)}
+.ld{width:11px;height:11px;border-radius:3px;border:1px solid}
+
+/* ── PANELS ── */
+.panel{padding:16px;flex:1;overflow:auto;background:var(--bg)}
+.panel-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;max-width:800px}
+.panel-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.panel-title{font-size:14px;font-weight:600}
+.btn-primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-primary:hover{background:#2d3142}
+
+/* ── RÉCURRENCES ── */
+.recur-list{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.recur-item{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.recur-item:last-child{border-bottom:none}
+.recur-lbl{font-size:12px;font-weight:500}
+.recur-desc{font-size:10px;color:var(--text-2);margin-top:1px}
+.recur-badge{font-size:9px;padding:2px 7px;border-radius:10px;background:var(--blue-bg);color:var(--blue-tx);border:1px solid var(--blue-bd)}
+.recur-del{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--text-3);padding:5px;border-radius:5px;font-size:12px}
+.recur-del:hover{background:var(--red-bg);color:var(--red-tx)}
+.empty{text-align:center;padding:36px;color:var(--text-3)}
+.empty-icon{font-size:28px;margin-bottom:10px}
+.empty-txt{font-size:12px}
+
+/* ── GROUPES TABLE ── */
+.gt{width:100%;border-collapse:collapse;font-size:12px}
+.gt th{text-align:left;padding:9px 11px;background:var(--bg-muted);border-bottom:1px solid var(--border);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-3)}
+.gt td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle}
+.gt tr:last-child td{border-bottom:none}
+.gt tr:hover td{background:var(--bg-muted)}
+.form-tag{display:inline-block;padding:1px 6px;border-radius:3px;background:var(--bg-muted);border:1px solid var(--border);font-size:10px;margin:1px}
+.prio-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:600;background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber-tx)}
+.act-btns{display:flex;gap:5px}
+.act-btn{background:none;border:none;cursor:pointer;padding:4px 7px;border-radius:5px;font-size:11px;color:var(--text-2)}
+.act-btn:hover{background:var(--bg-muted);color:var(--text)}
+.act-btn.del:hover{background:var(--red-bg);color:var(--red-tx)}
+
+/* ── MODAL ── */
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px)}
+.modal{background:var(--bg-card);border-radius:var(--radius-lg);box-shadow:0 20px 60px rgba(0,0,0,.15);width:92%;max-width:580px;max-height:88vh;overflow:hidden;display:flex;flex-direction:column}
+.modal-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-title{font-size:15px;font-weight:600}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-ft{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0}
+.form-row{margin-bottom:12px}
+.form-lbl{display:block;font-size:11px;font-weight:500;color:var(--text-2);margin-bottom:5px}
+.form-in,.form-sel{width:100%;padding:8px 10px;border:1px solid var(--border-2);border-radius:6px;font-size:12px;font-family:inherit;color:var(--text);background:var(--bg-card);transition:.12s}
+.form-in:focus,.form-sel:focus{outline:none;border-color:var(--babet-bd);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.form-note{font-size:10px;color:var(--text-3);margin-top:6px;line-height:1.5;background:var(--bg-muted);border-radius:5px;padding:8px 10px}
+.inline-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.gm-form-row{display:flex;gap:5px;margin-bottom:5px;align-items:center}
+.gm-form-row .form-in{margin:0}
+.tag-del{background:none;border:none;cursor:pointer;color:var(--text-3);font-size:14px;padding:0 3px}
+.tag-del:hover{color:var(--red-tx)}
+.btn-sm{padding:6px 12px;font-size:11px;border-radius:6px;border:1px solid var(--border-2);cursor:pointer;background:var(--bg-card);color:var(--text);font-family:inherit;transition:.12s}
+.btn-sm:hover{background:var(--bg-muted)}
+.btn-sm.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-sm.primary:hover{background:#2d3142}
+.btn-sm.danger{color:var(--red-tx);border-color:var(--red-bd)}
+.btn-sm.danger:hover{background:var(--red-bg)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:var(--bg-muted)}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+</style>
 </head>
 <body>
-  <div class="app" id="app"></div>
+<div class="app" id="app">
 
-  <script>
-    // ============================================
-    // DONNÉES INITIALES
-    // ============================================
-    
-    // Salles avec capacités réelles
-    const SALLES = [
-      { id: 1, nom: "Salle 1", site: "CASABONA", cap: 10 },
-      { id: 2, nom: "Salle 2", site: "CASABONA", cap: 10 },
-      { id: 3, nom: "Salle 3", site: "CASABONA", cap: 14 },
-      { id: 4, nom: "Salle 4", site: "CASABONA", cap: 6 },
-      { id: 5, nom: "Salle 5", site: "CASABONA", cap: 8 },
-      { id: 6, nom: "Salle 6", site: "BABET", cap: 8 },
-      { id: 7, nom: "Salle 7", site: "BABET", cap: 8 },
-      { id: 8, nom: "Salle 8", site: "BABET", cap: 8 },
-      { id: 9, nom: "Salle 9", site: "BABET", cap: 6 },
-      { id: 10, nom: "Salle 10", site: "BABET", cap: 8 },
-      { id: 11, nom: "Salle 11", site: "BABET", cap: 6 }
-    ];
-    
-    // Groupes extraits du fichier Excel
-    const GROUPES = [
-      { id: "g1", nom: "REM Lundi", type: "REM", jour: "LUNDI", effectif: 8, formateurs: ["CAPEROS Alexandra", "ELMIJI Zineb"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g2", nom: "TSMEL Lundi", type: "TSMEL", jour: "LUNDI", effectif: 12, formateurs: ["IDMONT Sophia", "SEBAOUN Morgan"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g3", nom: "AMUM Mardi", type: "AMUM", jour: "MARDI", effectif: 6, formateurs: ["HOAREAU ERIC"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g4", nom: "CV Mardi", type: "CV", jour: "MARDI", effectif: 8, formateurs: ["Manin Ludovic", "ROUSSEAU Jean Francois"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g5", nom: "MUM Mardi", type: "MUM", jour: "MARDI", effectif: 6, formateurs: ["GARCIA Renée"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g6", nom: "TSMEL Mardi", type: "TSMEL", jour: "MARDI", effectif: 12, formateurs: ["GORECKI Sylvain", "SEBAOUN Morgan"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g7", nom: "AMUM Mercredi", type: "AMUM", jour: "MERCREDI", effectif: 6, formateurs: ["HOAREAU ERIC"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g8", nom: "MUM Mercredi", type: "MUM", jour: "MERCREDI", effectif: 8, formateurs: ["CAPEROS Alexandra", "PAYET Giana"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g9", nom: "TSMEL Mercredi", type: "TSMEL", jour: "MERCREDI", effectif: 12, formateurs: ["GORECKI Sylvain"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g10", nom: "AMUM Jeudi", type: "AMUM", jour: "JEUDI", effectif: 8, formateurs: ["ELMIJI Zineb", "SILOTIA Maximin"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g11", nom: "ASCOM Jeudi", type: "ASCOM", jour: "JEUDI", effectif: 8, formateurs: ["BENARD Jérémy", "PAYET Giana"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g12", nom: "FPA Jeudi", type: "FPA", jour: "JEUDI", effectif: 6, formateurs: ["BENARD Julie"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g13", nom: "MUM Jeudi", type: "MUM", jour: "JEUDI", effectif: 8, formateurs: ["ROUSSEAU Jean Francois", "SAMARIE Olivier"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g14", nom: "GRAPHISTE Vendredi", type: "GRAPHISTE", jour: "VENDREDI", effectif: 8, formateurs: ["DUCHESNE Maximilien", "MOREL Karine"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g15", nom: "MUM Vendredi", type: "MUM", jour: "VENDREDI", effectif: 8, formateurs: ["Manin Ludovic", "SAMARIE Olivier"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g16", nom: "NTC Vendredi", type: "NTC", jour: "VENDREDI", effectif: 6, formateurs: ["RICHARD Sonia"], prioriteSite: "", prioriteSalle: "" },
-      { id: "g17", nom: "TLE Vendredi", type: "TLE", jour: "VENDREDI", effectif: 10, formateurs: ["GORECKI Sylvain"], prioriteSite: "", prioriteSalle: "" },
-      // Groupes AFC (priorité Casabona)
-      { id: "g18", nom: "AMUM 1 AFC", type: "AFC", jour: "", effectif: 12, formateurs: ["Alexandra CAPARROS", "Eric HOAREAU", "Johana SIGISMEAU", "Maximin SOLITIA", "Olivier SAMARIE"], prioriteSite: "CASABONA", prioriteSalle: "" },
-      { id: "g19", nom: "AMUM 2 AFC", type: "AFC", jour: "", effectif: 10, formateurs: ["DITNAN Yvanick"], prioriteSite: "CASABONA", prioriteSalle: "" },
-      { id: "g20", nom: "MUM AFC", type: "AFC", jour: "", effectif: 10, formateurs: ["Alexandra CAPARROS", "Jean-François ROUSSEAU", "Johana SIGISMEAU", "LAURENCE LUSANG"], prioriteSite: "CASABONA", prioriteSalle: "" },
-      { id: "g21", nom: "TLE AFC", type: "AFC", jour: "", effectif: 8, formateurs: ["PEDASE Alain"], prioriteSite: "CASABONA", prioriteSalle: "" },
-      { id: "g22", nom: "TSMEL AFC", type: "AFC", jour: "", effectif: 12, formateurs: ["BOUVILLON Fabiola"], prioriteSite: "CASABONA", prioriteSalle: "" }
-    ];
-    
-    // Couleurs par type
-    const TYPE_COLORS = {
-      TSMEL: { bg: "var(--tsmel-bg)", border: "var(--tsmel-border)", text: "var(--tsmel-text)", class: "tsmel" },
-      AFC: { bg: "var(--afc-bg)", border: "var(--afc-border)", text: "var(--afc-text)", class: "afc" },
-      DEFAULT: { bg: "var(--other-bg)", border: "var(--other-border)", text: "var(--other-text)", class: "other" }
-    };
-    
-    const JOURS = ["LUNDI", "MARDI", "MERCREDI", "JEUDI", "VENDREDI"];
-    const CRENEAUX = ["matin", "aprem", "journee"];
-    const CRENEAU_LABELS = { matin: "Matin", aprem: "Après-midi", journee: "Journée entière" };
-    
-    // ============================================
-    // ÉTAT DE L'APPLICATION
-    // ============================================
-    let state = {
-      weekOffset: 0,
-      currentTab: "planning",
-      creneauFilter: "tous",
-      plan: {}, // { weekKey: { jour: { creneau: { salleId: groupe } } } }
-      recurrences: [], // { id, groupeId, jours: [], creneau, salleId, nbSemaines, startWeek, exceptions: [] }
-      alerts: [],
-      draggedGroup: null
-    };
-    
-    // Charger depuis localStorage
-    function loadState() {
-      try {
-        const saved = localStorage.getItem("planning-salles-state");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          state.plan = parsed.plan || {};
-          state.recurrences = parsed.recurrences || [];
-        }
-      } catch (e) {
-        console.error("Erreur chargement état:", e);
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">📅</div>
+    Planning <span>Salles</span>
+  </div>
+
+  <div class="week-nav">
+    <button id="prev-w">◀</button>
+    <span class="week-label" id="wlabel"></span>
+    <button id="next-w">▶</button>
+    <button id="today-b">Auj.</button>
+  </div>
+
+  <div class="cr-toggle">
+    <button class="cr-btn active" data-cr="ALL">Tous</button>
+    <button class="cr-btn" data-cr="Matin">Matin</button>
+    <button class="cr-btn" data-cr="Après-midi">Après-midi</button>
+    <button class="cr-btn" data-cr="Journée">Journée</button>
+  </div>
+
+  <div class="topbar-right">
+    <span class="stat" id="stat-casa"></span>
+    <span class="stat" id="stat-babet"></span>
+    <button class="btn" id="btn-recur">🔄 Récurrence</button>
+    <button class="btn btn-auto" id="btn-auto">⚡ Affectation auto</button>
+    <button class="btn btn-clr" id="btn-clr">🗑️ Vider</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" data-tab="planning">📊 Planning semaine</div>
+  <div class="tab" data-tab="recurrences" id="tab-recur-btn">🔄 Récurrences</div>
+  <div class="tab" data-tab="groupes">👥 Groupes</div>
+</div>
+
+<!-- ALERT -->
+<div id="alert-area" style="display:none" class="alert-bar">
+  <ul id="alert-list" style="margin:0;padding-left:14px;flex:1"></ul>
+  <button class="alert-close" id="close-alert">×</button>
+</div>
+
+<!-- TAB: PLANNING -->
+<div id="tab-planning" class="main">
+  <div class="sidebar">
+    <div class="sbar-hd">À placer <span class="sbar-cnt" id="sbar-cnt">0</span></div>
+    <div id="palette"></div>
+    <div class="sbar-hd" style="margin-top:12px">Placés <span class="sbar-cnt" id="sbar-placed-cnt">0</span></div>
+    <div id="palette-placed"></div>
+  </div>
+  <div class="grid-area" id="grid-area"></div>
+</div>
+
+<!-- TAB: RECURRENCES -->
+<div id="tab-recurrences" class="panel" style="display:none">
+  <div class="panel-card">
+    <div class="panel-hd">
+      <h2 class="panel-title">Récurrences planifiées</h2>
+      <button class="btn btn-primary" id="btn-new-recur">+ Nouvelle récurrence</button>
+    </div>
+    <div id="recur-panel-body"></div>
+  </div>
+</div>
+
+<!-- TAB: GROUPES -->
+<div id="tab-groupes" class="panel" style="display:none">
+  <div class="panel-card" style="max-width:100%">
+    <div class="panel-hd">
+      <h2 class="panel-title">Gestion des groupes (<span id="grp-count">0</span>)</h2>
+      <button class="btn btn-primary" id="btn-add-grp">+ Nouveau groupe</button>
+    </div>
+    <div id="groupes-table-wrap"></div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span class="li"><span class="ld" style="background:var(--tsmel-bg);border-color:var(--tsmel-bd)"></span>TSMEL</span>
+  <span class="li"><span class="ld" style="background:var(--afc-bg);border-color:var(--afc-bd)"></span>AFC</span>
+  <span class="li"><span class="ld" style="background:var(--tle-bg);border-color:var(--tle-bd)"></span>TLE</span>
+  <span class="li"><span class="ld" style="background:var(--mum-bg);border-color:var(--mum-bd)"></span>MUM/AMUM</span>
+  <span class="li"><span class="ld" style="background:var(--other-bg);border-color:var(--other-bd)"></span>Autres</span>
+  <span class="li"><span class="ld" style="background:var(--jour-bg);border-color:var(--jour-bd);border-style:dashed"></span>Journée entière</span>
+  <span style="margin-left:auto;font-size:10px;color:var(--text-3)">Glisser-déposer · × pour retirer</span>
+</div>
+
+<!-- MODAL -->
+<div id="modal-layer" style="display:none" class="modal-wrap">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DONNÉES
+// ══════════════════════════════════════════════════════════════
+const JOURS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi"];
+const CRENEAUX = ["Matin","Après-midi","Journée"];
+
+const SALLES = [
+  {id:1,site:"CASABONA",nom:"Salle 1",cap:10},
+  {id:2,site:"CASABONA",nom:"Salle 2",cap:10},
+  {id:3,site:"CASABONA",nom:"Salle 3",cap:14},
+  {id:4,site:"CASABONA",nom:"Salle 4",cap:6},
+  {id:5,site:"CASABONA",nom:"Salle 5",cap:8},
+  {id:6,site:"BABET",nom:"Salle 6",cap:8},
+  {id:7,site:"BABET",nom:"Salle 7",cap:8},
+  {id:8,site:"BABET",nom:"Salle 8",cap:8},
+  {id:9,site:"BABET",nom:"Salle 9",cap:6},
+  {id:10,site:"BABET",nom:"Salle 10",cap:8},
+  {id:11,site:"BABET",nom:"Salle 11",cap:6},
+];
+
+const CASA_S = SALLES.filter(s=>s.site==="CASABONA");
+const BABET_S = SALLES.filter(s=>s.site==="BABET");
+const AFC_ORDER  = [3,1,2,5,4,10,6,7,8,9,11];
+const DEF_ORDER  = [3,1,2,10,6,7,8,5,9,4,11];
+
+// Couleurs par type
+const TC = {
+  TSMEL:    {bg:"var(--tsmel-bg)",bd:"var(--tsmel-bd)",tx:"var(--tsmel-tx)"},
+  AFC:      {bg:"var(--afc-bg)",  bd:"var(--afc-bd)",  tx:"var(--afc-tx)"},
+  TLE:      {bg:"var(--tle-bg)",  bd:"var(--tle-bd)",  tx:"var(--tle-tx)"},
+  MUM:      {bg:"var(--mum-bg)",  bd:"var(--mum-bd)",  tx:"var(--mum-tx)"},
+  AMUM:     {bg:"var(--mum-bg)",  bd:"var(--mum-bd)",  tx:"var(--mum-tx)"},
+  REM:      {bg:"#f5f3ff",        bd:"#7c3aed",         tx:"#4c1d95"},
+  CV:       {bg:"var(--other-bg)",bd:"var(--other-bd)", tx:"var(--other-tx)"},
+  ASCOM:    {bg:"var(--other-bg)",bd:"var(--other-bd)", tx:"var(--other-tx)"},
+  FPA:      {bg:"#fef3c7",        bd:"#d97706",         tx:"#92400e"},
+  GRAPHISTE:{bg:"#f0abfc",        bd:"#a855f7",         tx:"#6b21a8"},
+  NTC:      {bg:"#ccfbf1",        bd:"#0d9488",         tx:"#134e4a"},
+  CDA:      {bg:"#cffafe",        bd:"#0891b2",         tx:"#155e75"},
+  D:        {bg:"#f9fafb",        bd:"#9ca3af",         tx:"#374151"},
+};
+function gc(t){return TC[t]||TC.D}
+
+// Groupes (données réelles Excel)
+const GROUPES = [
+  {id:"g1", nom:"REM Lundi",          type:"REM",      jour:"Lundi",     effectif:8,  formateurs:["CAPEROS Alexandra","ELMIJI Zineb"],         prioriteSite:"",         prioriteSalle:""},
+  {id:"g2", nom:"TSMEL Lundi",        type:"TSMEL",    jour:"Lundi",     effectif:12, formateurs:["IDMONT Sophia","SEBAOUN Morgan"],            prioriteSite:"",         prioriteSalle:""},
+  {id:"g3", nom:"AMUM Mardi",         type:"AMUM",     jour:"Mardi",     effectif:10, formateurs:["HOAREAU Eric"],                              prioriteSite:"",         prioriteSalle:""},
+  {id:"g4", nom:"CV Mardi",           type:"CV",       jour:"Mardi",     effectif:6,  formateurs:["Manin Ludovic","ROUSSEAU J-F"],              prioriteSite:"",         prioriteSalle:""},
+  {id:"g5", nom:"MUM Mardi",          type:"MUM",      jour:"Mardi",     effectif:10, formateurs:["GARCIA Renée"],                             prioriteSite:"",         prioriteSalle:""},
+  {id:"g6", nom:"TSMEL Mardi",        type:"TSMEL",    jour:"Mardi",     effectif:12, formateurs:["GORECKI Sylvain","SEBAOUN Morgan"],          prioriteSite:"",         prioriteSalle:""},
+  {id:"g7", nom:"AMUM Mercredi",      type:"AMUM",     jour:"Mercredi",  effectif:10, formateurs:["HOAREAU Eric"],                              prioriteSite:"",         prioriteSalle:""},
+  {id:"g8", nom:"MUM Mercredi",       type:"MUM",      jour:"Mercredi",  effectif:10, formateurs:["CAPEROS Alexandra","PAYET Giana"],           prioriteSite:"",         prioriteSalle:""},
+  {id:"g9", nom:"TSMEL Mercredi",     type:"TSMEL",    jour:"Mercredi",  effectif:12, formateurs:["GORECKI Sylvain"],                           prioriteSite:"",         prioriteSalle:""},
+  {id:"g10",nom:"AMUM Jeudi",         type:"AMUM",     jour:"Jeudi",     effectif:8,  formateurs:["ELMIJI Zineb","SILOTIA Maximin"],            prioriteSite:"",         prioriteSalle:""},
+  {id:"g11",nom:"ASCOM Jeudi",        type:"ASCOM",    jour:"Jeudi",     effectif:8,  formateurs:["BENARD Jérémy","PAYET Giana"],              prioriteSite:"",         prioriteSalle:""},
+  {id:"g12",nom:"FPA Jeudi",          type:"FPA",      jour:"Jeudi",     effectif:6,  formateurs:["BENARD Julie"],                              prioriteSite:"",         prioriteSalle:""},
+  {id:"g13",nom:"MUM Jeudi",          type:"MUM",      jour:"Jeudi",     effectif:10, formateurs:["ROUSSEAU J-F","SAMARIE Olivier"],           prioriteSite:"",         prioriteSalle:""},
+  {id:"g14",nom:"GRAPHISTE Vendredi", type:"GRAPHISTE",jour:"Vendredi",  effectif:8,  formateurs:["DUCHESNE Maximilien","MOREL Karine"],        prioriteSite:"",         prioriteSalle:""},
+  {id:"g15",nom:"MUM Vendredi",       type:"MUM",      jour:"Vendredi",  effectif:10, formateurs:["Manin Ludovic","SAMARIE Olivier"],           prioriteSite:"",         prioriteSalle:""},
+  {id:"g16",nom:"NTC Vendredi",       type:"NTC",      jour:"Vendredi",  effectif:6,  formateurs:["RICHARD Sonia"],                             prioriteSite:"",         prioriteSalle:""},
+  {id:"g17",nom:"TLE Vendredi",       type:"TLE",      jour:"Vendredi",  effectif:8,  formateurs:["GORECKI Sylvain"],                           prioriteSite:"",         prioriteSalle:""},
+  {id:"g18",nom:"AMUM 1 AFC",         type:"AFC",      jour:"",          effectif:10, formateurs:["CAPARROS Alexandra","HOAREAU Eric","SIGISMEAU Johana","SOLITIA Maximin","SAMARIE Olivier"], prioriteSite:"CASABONA", prioriteSalle:""},
+  {id:"g19",nom:"AMUM 2 AFC",         type:"AFC",      jour:"",          effectif:8,  formateurs:["DITNAN Yvanick"],                            prioriteSite:"CASABONA", prioriteSalle:""},
+  {id:"g20",nom:"MUM AFC",            type:"AFC",      jour:"",          effectif:10, formateurs:["CAPARROS Alexandra","ROUSSEAU J-F","SIGISMEAU Johana","LUSANG Laurence"], prioriteSite:"CASABONA", prioriteSalle:""},
+  {id:"g21",nom:"TLE AFC",            type:"AFC",      jour:"",          effectif:8,  formateurs:["PEDASE Alain"],                              prioriteSite:"CASABONA", prioriteSalle:""},
+  {id:"g22",nom:"TSMEL AFC",          type:"AFC",      jour:"",          effectif:12, formateurs:["BOUVILLON Fabiola"],                         prioriteSite:"CASABONA", prioriteSalle:""},
+];
+
+// ══════════════════════════════════════════════════════════════
+// ÉTAT
+// ══════════════════════════════════════════════════════════════
+let weekOff = 0;
+let crFilter = "ALL";
+let curTab   = "planning";
+let plan     = {};       // { wkey: { jour: { creneau: { salleId: groupeData } } } }
+let recurrences = [];    // [{ id, mode, jour?, nbSemaines, sourceWeekOff, sourceWeek }]
+let dragSrc  = null;
+
+// ── Persistence ──
+function saveLS(){
+  try{localStorage.setItem("ps-v2",JSON.stringify({plan,recurrences}));}catch(e){}
+}
+function loadLS(){
+  try{
+    const raw=localStorage.getItem("ps-v2");
+    if(raw){const d=JSON.parse(raw);plan=d.plan||{};recurrences=d.recurrences||[];}
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════════════════════
+// DATES / SEMAINES
+// ══════════════════════════════════════════════════════════════
+function getWeekDates(off){
+  const now=new Date(),dow=now.getDay(),diff=now.getDate()-dow+(dow===0?-6:1);
+  const mon=new Date(now);mon.setDate(diff+off*7);mon.setHours(0,0,0,0);
+  return JOURS.map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});
+}
+function fd(d){return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}
+function isoWeek(d){
+  const tmp=new Date(d);tmp.setHours(0,0,0,0);tmp.setDate(tmp.getDate()+4-(tmp.getDay()||7));
+  return Math.ceil(((tmp-new Date(tmp.getFullYear(),0,1))/86400000+1)/7);
+}
+function wkey(off){
+  const dates=getWeekDates(off);
+  return dates[0].toISOString().slice(0,10);
+}
+function fwk(off){
+  const ds=getWeekDates(off);
+  return `Sem. ${isoWeek(ds[0])} — ${fd(ds[0])} au ${fd(ds[4])}`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// PLAN ACCESSORS
+// ══════════════════════════════════════════════════════════════
+function curW(){return wkey(weekOff)}
+function getSlot(j,c,sid,w){const k=w||curW();return plan[k]?.[j]?.[c]?.[sid]||null}
+function setSlot(j,c,sid,v,w){
+  const k=w||curW();
+  if(!plan[k])plan[k]={};if(!plan[k][j])plan[k][j]={};if(!plan[k][j][c])plan[k][j][c]={};
+  plan[k][j][c][sid]=v;saveLS();
+}
+function delSlot(j,c,sid,w){
+  const k=w||curW();
+  if(plan[k]?.[j]?.[c])delete plan[k][j][c][sid];saveLS();
+}
+function setJournee(j,sid,v,w){
+  delSlot(j,"Matin",sid,w);delSlot(j,"Après-midi",sid,w);setSlot(j,"Journée",sid,v,w);
+}
+function isJourBusy(j,sid,w){
+  return !!(getSlot(j,"Journée",sid,w)||getSlot(j,"Matin",sid,w)||getSlot(j,"Après-midi",sid,w));
+}
+function placedIds(w){
+  const k=w||curW();const ids=new Set();
+  JOURS.forEach(j=>CRENEAUX.forEach(c=>SALLES.forEach(s=>{
+    const d=plan[k]?.[j]?.[c]?.[s.id];if(d)ids.add(d.id);
+  })));
+  return ids;
+}
+
+// ══════════════════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════════════════
+function getStats(site){
+  const salles=site?SALLES.filter(s=>s.site===site):SALLES;
+  const k=curW();let total=0,occ=0;
+  JOURS.forEach(j=>salles.forEach(s=>{
+    total++;
+    if(CRENEAUX.some(c=>plan[k]?.[j]?.[c]?.[s.id]))occ++;
+  }));
+  return{pct:total?Math.round(occ/total*100):0,occ,total};
+}
+
+// ══════════════════════════════════════════════════════════════
+// AUTO-AFFECTATION
+// ══════════════════════════════════════════════════════════════
+function buildOrder(g){
+  const base=g.type==="AFC"?AFC_ORDER:DEF_ORDER;
+  if(g.prioriteSalle)return[g.prioriteSalle,...base.filter(id=>id!==g.prioriteSalle)];
+  if(g.prioriteSite){
+    return[...base.filter(id=>SALLES.find(s=>s.id===id)?.site===g.prioriteSite),
+           ...base.filter(id=>SALLES.find(s=>s.id===id)?.site!==g.prioriteSite)];
+  }
+  return base;
+}
+
+function checkFormateurConflict(j,c,g,excludeSid,w){
+  const k=w||curW();
+  const crsCheck=c==="Journée"?["Matin","Après-midi","Journée"]:[c,"Journée"];
+  for(const cr of crsCheck){
+    for(const [sid,d] of Object.entries(plan[k]?.[j]?.[cr]||{})){
+      if(excludeSid&&parseInt(sid)===excludeSid)continue;
+      if(!d?.formateurs)continue;
+      for(const f of (g.formateurs||[])){
+        if(d.formateurs.some(df=>df.toLowerCase()===f.toLowerCase()))
+          return{formateur:f,groupe:d.nom};
       }
     }
-    
-    function saveState() {
-      try {
-        localStorage.setItem("planning-salles-state", JSON.stringify({
-          plan: state.plan,
-          recurrences: state.recurrences
-        }));
-      } catch (e) {
-        console.error("Erreur sauvegarde état:", e);
+  }
+  return null;
+}
+
+function autoAffect(){
+  const w=curW();plan[w]={};
+  const alerts=[];
+  const sorted=[...GROUPES].sort((a,b)=>b.effectif-a.effectif);
+
+  sorted.forEach(g=>{
+    if(!g.formateurs?.length){alerts.push(`⚠️ ${g.nom} : aucun formateur assigné`);return;}
+    let placed=false;
+    const jours=g.jour?[g.jour]:JOURS;
+    for(const jour of jours){
+      if(placed)break;
+      const order=buildOrder(g);
+      for(const sid of order){
+        const salle=SALLES.find(s=>s.id===sid);
+        if(!salle||salle.cap<g.effectif)continue;
+        if(isJourBusy(jour,sid,w))continue;
+        const conf=checkFormateurConflict(jour,"Journée",g,sid,w);
+        if(conf)continue;
+        if(g.type==="AFC"&&salle.site==="BABET")
+          alerts.push(`⚠️ ${g.nom} placé à BABET (${salle.nom}) — Casabona saturée`);
+        setJournee(jour,sid,{...g},w);
+        placed=true;break;
       }
     }
-    
-    // ============================================
-    // UTILITAIRES
-    // ============================================
-    
-    function getWeekKey(offset = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() - d.getDay() + 1 + offset * 7);
-      return d.toISOString().slice(0, 10);
-    }
-    
-    function getWeekDates(offset = 0) {
-      const monday = new Date();
-      monday.setDate(monday.getDate() - monday.getDay() + 1 + offset * 7);
-      return JOURS.map((_, i) => {
-        const d = new Date(monday);
-        d.setDate(d.getDate() + i);
-        return d;
+    if(!placed)alerts.push(`❌ Impossible de placer ${g.nom} (${g.effectif} pers.)`);
+  });
+  saveLS();
+  return alerts;
+}
+
+// ══════════════════════════════════════════════════════════════
+// RÉCURRENCES
+// ══════════════════════════════════════════════════════════════
+function applyRecurrences(){
+  recurrences.forEach(r=>{
+    const srcW=r.sourceWeek;
+    const srcPlan=plan[srcW]||{};
+    for(let i=1;i<=r.nbSemaines;i++){
+      const tOff=r.sourceWeekOff+i;
+      const tw=wkey(tOff);
+      if(!plan[tw])plan[tw]={};
+      const copyJours=r.mode==="full"?JOURS:(r.jour?[r.jour]:[]);
+      copyJours.forEach(jour=>{
+        if(!plan[tw][jour])plan[tw][jour]={};
+        CRENEAUX.forEach(c=>{
+          if(!plan[tw][jour][c])plan[tw][jour][c]={};
+          Object.entries(srcPlan[jour]?.[c]||{}).forEach(([sid,v])=>{
+            if(v&&!plan[tw][jour][c][sid])plan[tw][jour][c][sid]={...v};
+          });
+        });
       });
     }
-    
-    function formatDate(date) {
-      return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-    }
-    
-    function formatWeekLabel(offset = 0) {
-      const dates = getWeekDates(offset);
-      const start = dates[0];
-      const end = dates[4];
-      const weekNum = getISOWeek(start);
-      return `Semaine ${weekNum} — ${formatDate(start)} au ${formatDate(end)}`;
-    }
-    
-    function getISOWeek(date) {
-      const d = new Date(date);
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + 4 - (d.getDay() || 7));
-      const yearStart = new Date(d.getFullYear(), 0, 1);
-      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-    }
-    
-    function getTypeClass(type) {
-      if (type === "TSMEL") return "tsmel";
-      if (type === "AFC" || type?.includes("AFC")) return "afc";
-      return "other";
-    }
-    
-    function getSallesBySite(site) {
-      return SALLES.filter(s => s.site === site).sort((a, b) => b.cap - a.cap);
-    }
-    
-    // ============================================
-    // LOGIQUE PLANNING
-    // ============================================
-    
-    function getPlan(weekKey, jour, creneau, salleId) {
-      return state.plan[weekKey]?.[jour]?.[creneau]?.[salleId] || null;
-    }
-    
-    function setPlan(weekKey, jour, creneau, salleId, groupe) {
-      if (!state.plan[weekKey]) state.plan[weekKey] = {};
-      if (!state.plan[weekKey][jour]) state.plan[weekKey][jour] = {};
-      if (!state.plan[weekKey][jour][creneau]) state.plan[weekKey][jour][creneau] = {};
-      
-      if (groupe) {
-        state.plan[weekKey][jour][creneau][salleId] = { ...groupe };
-      } else {
-        delete state.plan[weekKey][jour][creneau][salleId];
-      }
-      saveState();
-    }
-    
-    function isGroupePlaced(weekKey, groupeId) {
-      const weekPlan = state.plan[weekKey];
-      if (!weekPlan) return false;
-      
-      for (const jour of Object.values(weekPlan)) {
-        for (const creneau of Object.values(jour)) {
-          for (const groupe of Object.values(creneau)) {
-            if (groupe?.id === groupeId) return true;
-          }
-        }
-      }
-      return false;
-    }
-    
-    function getPlacedSlots(weekKey, groupeId) {
-      const slots = [];
-      const weekPlan = state.plan[weekKey];
-      if (!weekPlan) return slots;
-      
-      for (const [jour, jData] of Object.entries(weekPlan)) {
-        for (const [creneau, cData] of Object.entries(jData)) {
-          for (const [salleId, groupe] of Object.entries(cData)) {
-            if (groupe?.id === groupeId) {
-              slots.push({ jour, creneau, salleId: parseInt(salleId) });
+  });
+  saveLS();
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDU
+// ══════════════════════════════════════════════════════════════
+function render(){
+  renderWLabel();
+  renderPalette();
+  renderGrid();
+  renderStats();
+  renderRecurPanel();
+  renderGroupesTab();
+  updateRecurBadge();
+}
+
+function renderWLabel(){
+  document.getElementById("wlabel").textContent=fwk(weekOff);
+}
+
+function renderStats(){
+  const c=getStats("CASABONA"),b=getStats("BABET");
+  document.getElementById("stat-casa").innerHTML=`Casabona: <b>${c.pct}%</b> (${c.occ}/${c.total})`;
+  document.getElementById("stat-babet").innerHTML=`Babet: <b>${b.pct}%</b> (${b.occ}/${b.total})`;
+}
+
+function updateRecurBadge(){
+  const btn=document.getElementById("tab-recur-btn");
+  const old=btn.querySelector(".tab-badge");
+  if(old)old.remove();
+  if(recurrences.length>0){
+    const span=document.createElement("span");
+    span.className="tab-badge";span.textContent=recurrences.length;
+    btn.appendChild(span);
+  }
+}
+
+function renderPalette(){
+  const ids=placedIds();
+  const nonPlaces=GROUPES.filter(g=>!ids.has(g.id));
+  const places=GROUPES.filter(g=>ids.has(g.id));
+
+  document.getElementById("sbar-cnt").textContent=nonPlaces.length;
+  document.getElementById("sbar-placed-cnt").textContent=places.length;
+
+  const pal=document.getElementById("palette");
+  pal.innerHTML=nonPlaces.length===0
+    ?`<div style="font-size:10px;color:var(--text-3);text-align:center;padding:12px">✓ Tous les groupes sont placés</div>`
+    :nonPlaces.map(g=>{
+      const c=gc(g.type);
+      return `<div class="gc" draggable="true" data-gid="${g.id}">
+        <div class="gc-top">
+          <span class="badge" style="background:${c.bg};border-color:${c.bd};color:${c.tx}">${g.type}</span>
+          <span class="gc-name">${g.nom}</span>
+        </div>
+        <div class="gc-sub">👤 ${g.formateurs[0]||"—"} · 👥 ${g.effectif}${g.jour?" · "+g.jour.slice(0,3):""}</div>
+      </div>`;
+    }).join("");
+
+  const pp=document.getElementById("palette-placed");
+  pp.innerHTML=places.map(g=>{
+    const c=gc(g.type);
+    return `<div class="gc placed" style="border-color:${c.bd}20">
+      <div class="gc-top">
+        <span class="badge" style="background:${c.bg};border-color:${c.bd};color:${c.tx}">${g.type}</span>
+        <span class="gc-name" style="color:var(--text-2)">${g.nom}</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  // Drag handlers palette
+  pal.querySelectorAll(".gc[draggable]").forEach(el=>{
+    el.addEventListener("dragstart",e=>{
+      dragSrc={type:"palette",gid:el.dataset.gid};
+      e.dataTransfer.setData("text/plain",JSON.stringify(dragSrc));
+    });
+  });
+}
+
+function slotFilledHTML(data,key,isJournee){
+  const c=gc(data.type);
+  const salle=SALLES.find(s=>s.id===parseInt(key.split("|")[2]));
+  return `<div class="slot-filled${isJournee?" jour-f":""}" draggable="true" data-slot="${key}"
+    style="background:${c.bg};border:1px solid ${c.bd};${isJournee?"border-left:3px solid "+c.bd:""}">
+    <button class="btn-del" data-slot="${key}">×</button>
+    <div class="sf-row">
+      <span class="badge" style="background:${c.bg};border-color:${c.bd};color:${c.tx}">${data.type}</span>
+      <span class="sf-nm" style="color:${c.tx}">${data.nom}</span>
+    </div>
+    <div class="sf-form">👤 ${data.formateurs?.[0]||"—"}</div>
+    <div class="sf-eff">👥 ${data.effectif}${salle?" / "+salle.cap:""} pers.${isJournee?" · Journée":""}</div>
+  </div>`;
+}
+
+function filteredCrs(){
+  return crFilter==="ALL"?CRENEAUX:CRENEAUX.filter(c=>c===crFilter);
+}
+
+function renderSiteBlock(site,salles){
+  const w=curW();
+  const dates=getWeekDates(weekOff);
+  const crs=filteredCrs();
+  const siteClass=site==="CASABONA"?"casabona":"babet";
+  const dotCol=site==="CASABONA"?"var(--casa-bd)":"var(--babet-bd)";
+  const siteNmCol=site==="CASABONA"?"var(--casa-tx)":"var(--babet-tx)";
+  const totalCap=salles.reduce((a,s)=>a+s.cap,0);
+
+  let html=`<div class="site-block">
+    <div class="site-hd ${siteClass}">
+      <span class="site-dot" style="background:${dotCol}"></span>
+      <span class="site-nm ${siteClass}">${site}</span>
+      <span class="site-info">${salles.length} salles · ${totalCap} places au total</span>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="pgrid">
+    <thead><tr>
+      <th class="th-corner"></th>`;
+
+  salles.forEach(s=>{
+    html+=`<th class="th-salle">
+      <div class="th-salle-nm">${s.nom}</div>
+      <div class="th-salle-sub">${s.cap} places</div>
+    </th>`;
+  });
+  html+=`</tr></thead><tbody>`;
+
+  JOURS.forEach((jour,ji)=>{
+    const date=dates[ji];
+    const rowBg=ji%2===0?"var(--bg-muted)":"var(--bg-card)";
+    let firstInJour=true;
+
+    crs.forEach((cr,ci)=>{
+      const isJour=cr==="Journée";
+      const lblBg=isJour?"var(--jour-bg)":rowBg;
+
+      html+=`<tr>
+        <td class="row-lbl${isJour?" jour-row":""}" style="background:${lblBg}">
+          ${firstInJour?`<div class="row-day">${jour}</div><div class="row-date">${fd(date)}</div>`:""}
+          <div class="row-cr${isJour?" jour-lbl":""}">${cr}</div>
+        </td>`;
+      firstInJour=false;
+
+      salles.forEach(s=>{
+        const key=`${jour}|${cr}|${s.id}`;
+        const data=getSlot(jour,cr,s.id,w);
+        const jourData=getSlot(jour,"Journée",s.id,w);
+        const tdBg=isJour?"var(--jour-bg)":rowBg;
+
+        html+=`<td class="slot-td" data-slot="${key}" style="background:${tdBg}">`;
+
+        if(isJour){
+          if(data){
+            html+=slotFilledHTML(data,key,true);
+          }else{
+            const hasDemi=getSlot(jour,"Matin",s.id,w)||getSlot(jour,"Après-midi",s.id,w);
+            if(hasDemi){
+              html+=`<div class="slot-blk" style="border-color:#7dd3fc;color:var(--jour-bd)">Demi-journées occupées</div>`;
+            }else{
+              html+=`<div class="slot-empty jour-e">Libre</div>`;
             }
           }
-        }
-      }
-      return slots;
-    }
-    
-    // Vérifier si un créneau "journée" bloque matin/aprem
-    function isSlotBlocked(weekKey, jour, creneau, salleId) {
-      if (creneau === "journee") {
-        // Journée bloquée si matin OU aprem occupé
-        return getPlan(weekKey, jour, "matin", salleId) || getPlan(weekKey, jour, "aprem", salleId);
-      } else {
-        // Matin/aprem bloqué si journée occupée
-        return getPlan(weekKey, jour, "journee", salleId);
-      }
-    }
-    
-    // ============================================
-    // AFFECTATION AUTOMATIQUE
-    // ============================================
-    
-    function autoAffect() {
-      const weekKey = getWeekKey(state.weekOffset);
-      const alerts = [];
-      
-      // Trier les groupes par effectif décroissant
-      const groupesToPlace = [...GROUPES]
-        .filter(g => !isGroupePlaced(weekKey, g.id))
-        .sort((a, b) => b.effectif - a.effectif);
-      
-      for (const groupe of groupesToPlace) {
-        // Déterminer le jour préféré
-        const jourPref = groupe.jour || null;
-        const jours = jourPref ? [jourPref] : JOURS;
-        
-        // Créneaux à essayer
-        const creneaux = ["matin", "aprem", "journee"];
-        
-        // Ordre des salles selon priorité
-        let sallesOrdered = [];
-        
-        if (groupe.prioriteSite === "CASABONA" || groupe.type === "AFC" || groupe.type?.includes("AFC")) {
-          // Priorité Casabona pour AFC
-          sallesOrdered = [
-            ...getSallesBySite("CASABONA"),
-            ...getSallesBySite("BABET")
-          ];
-        } else if (groupe.prioriteSite === "BABET") {
-          sallesOrdered = [
-            ...getSallesBySite("BABET"),
-            ...getSallesBySite("CASABONA")
-          ];
-        } else {
-          // Toutes les salles triées par capacité
-          sallesOrdered = [...SALLES].sort((a, b) => b.cap - a.cap);
-        }
-        
-        // Filtrer par capacité suffisante
-        sallesOrdered = sallesOrdered.filter(s => s.cap >= groupe.effectif);
-        
-        // Si salle préférée, la mettre en premier
-        if (groupe.prioriteSalle) {
-          const prefIdx = sallesOrdered.findIndex(s => s.id === groupe.prioriteSalle);
-          if (prefIdx > 0) {
-            const [pref] = sallesOrdered.splice(prefIdx, 1);
-            sallesOrdered.unshift(pref);
+        }else{
+          if(jourData){
+            html+=`<div class="slot-blk" style="border-color:#7dd3fc;color:var(--jour-bd);font-size:9px">Journée entière</div>`;
+          }else if(data){
+            html+=slotFilledHTML(data,key,false);
+          }else{
+            html+=`<div class="slot-empty">Libre</div>`;
           }
         }
-        
-        let placed = false;
-        
-        for (const jour of jours) {
-          if (placed) break;
-          
-          for (const creneau of creneaux) {
-            if (placed) break;
-            
-            for (const salle of sallesOrdered) {
-              // Vérifier disponibilité
-              if (getPlan(weekKey, jour, creneau, salle.id)) continue;
-              if (isSlotBlocked(weekKey, jour, creneau, salle.id)) continue;
-              
-              // Vérifier conflit formateur
-              const conflitForm = checkFormateurConflict(weekKey, jour, creneau, groupe, salle.id);
-              if (conflitForm) continue;
-              
-              // Placer le groupe
-              setPlan(weekKey, jour, creneau, salle.id, groupe);
-              placed = true;
-              
-              // Alerte si AFC placé à Babet
-              if ((groupe.type === "AFC" || groupe.type?.includes("AFC")) && salle.site === "BABET") {
-                alerts.push(`⚠️ ${groupe.nom} (AFC) placé à BABET car aucune salle disponible à CASABONA`);
-              }
-              
-              break;
-            }
-          }
-        }
-        
-        if (!placed) {
-          alerts.push(`❌ Impossible de placer ${groupe.nom} (effectif ${groupe.effectif})`);
-        }
-      }
-      
-      state.alerts = alerts;
-      return alerts;
-    }
-    
-    function checkFormateurConflict(weekKey, jour, creneau, groupe, excludeSalleId = null) {
-      const weekPlan = state.plan[weekKey]?.[jour];
-      if (!weekPlan) return null;
-      
-      const creneauxToCheck = creneau === "journee" 
-        ? ["matin", "aprem", "journee"]
-        : [creneau, "journee"];
-      
-      for (const cr of creneauxToCheck) {
-        const crData = weekPlan[cr];
-        if (!crData) continue;
-        
-        for (const [sid, g] of Object.entries(crData)) {
-          if (excludeSalleId && parseInt(sid) === excludeSalleId) continue;
-          if (!g?.formateurs) continue;
-          
-          for (const form of groupe.formateurs || []) {
-            if (g.formateurs.some(f => f.toLowerCase() === form.toLowerCase())) {
-              return { formateur: form, groupe: g.nom };
-            }
-          }
-        }
-      }
-      
-      return null;
-    }
-    
-    // ============================================
-    // RÉCURRENCES
-    // ============================================
-    
-    function applyRecurrences() {
-      const currentWeekKey = getWeekKey(state.weekOffset);
-      
-      for (const rec of state.recurrences) {
-        // Vérifier si la semaine courante est dans la plage
-        const startWeekNum = getISOWeek(new Date(rec.startWeek));
-        const currentWeekNum = getISOWeek(new Date(currentWeekKey));
-        
-        if (currentWeekNum < startWeekNum) continue;
-        if (currentWeekNum >= startWeekNum + rec.nbSemaines) continue;
-        
-        // Vérifier les exceptions
-        if (rec.exceptions?.includes(currentWeekKey)) continue;
-        
-        const groupe = GROUPES.find(g => g.id === rec.groupeId);
-        if (!groupe) continue;
-        
-        for (const jour of rec.jours) {
-          // Ne pas écraser si déjà occupé
-          if (!getPlan(currentWeekKey, jour, rec.creneau, rec.salleId)) {
-            if (!isSlotBlocked(currentWeekKey, jour, rec.creneau, rec.salleId)) {
-              setPlan(currentWeekKey, jour, rec.creneau, rec.salleId, groupe);
-            }
-          }
-        }
-      }
-    }
-    
-    function addRecurrence(config) {
-      const rec = {
-        id: "rec_" + Date.now(),
-        ...config,
-        startWeek: getWeekKey(state.weekOffset),
-        exceptions: []
-      };
-      state.recurrences.push(rec);
-      saveState();
-      return rec;
-    }
-    
-    function deleteRecurrence(recId) {
-      state.recurrences = state.recurrences.filter(r => r.id !== recId);
-      saveState();
-    }
-    
-    // ============================================
-    // CALCUL STATISTIQUES
-    // ============================================
-    
-    function getStats(weekKey, site = null) {
-      const weekPlan = state.plan[weekKey];
-      if (!weekPlan) return { occupied: 0, total: 0, rate: 0 };
-      
-      const salles = site ? SALLES.filter(s => s.site === site) : SALLES;
-      const totalSlots = salles.length * JOURS.length * 2; // matin + aprem par jour
-      
-      let occupied = 0;
-      
-      for (const jour of JOURS) {
-        for (const salle of salles) {
-          if (getPlan(weekKey, jour, "journee", salle.id)) {
-            occupied += 2; // Journée = 2 créneaux
-          } else {
-            if (getPlan(weekKey, jour, "matin", salle.id)) occupied++;
-            if (getPlan(weekKey, jour, "aprem", salle.id)) occupied++;
-          }
-        }
-      }
-      
-      return {
-        occupied,
-        total: totalSlots,
-        rate: Math.round((occupied / totalSlots) * 100)
-      };
-    }
-    
-    // ============================================
-    // DRAG & DROP
-    // ============================================
-    
-    function handleDragStart(e, groupe) {
-      state.draggedGroup = groupe;
-      e.target.classList.add("dragging");
-      e.dataTransfer.effectAllowed = "move";
-    }
-    
-    function handleDragEnd(e) {
-      state.draggedGroup = null;
-      e.target.classList.remove("dragging");
-      document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
-    }
-    
-    function handleDragOver(e) {
-      e.preventDefault();
-      e.currentTarget.classList.add("drag-over");
-    }
-    
-    function handleDragLeave(e) {
-      e.currentTarget.classList.remove("drag-over");
-    }
-    
-    function handleDrop(e, jour, creneau, salleId) {
-      e.preventDefault();
-      e.currentTarget.classList.remove("drag-over");
-      
-      if (!state.draggedGroup) return;
-      
-      const weekKey = getWeekKey(state.weekOffset);
-      const groupe = state.draggedGroup;
-      const salle = SALLES.find(s => s.id === salleId);
-      
-      // Vérifier capacité
-      if (salle.cap < groupe.effectif) {
-        state.alerts = [`❌ Capacité insuffisante : ${salle.nom} (${salle.cap} places) pour ${groupe.nom} (${groupe.effectif} personnes)`];
-        render();
-        return;
-      }
-      
-      // Vérifier si déjà occupé
-      const existing = getPlan(weekKey, jour, creneau, salleId);
-      if (existing && existing.id !== groupe.id) {
-        // Swap ou annuler ?
-        if (confirm(`Échanger ${existing.nom} avec ${groupe.nom} ?`)) {
-          // Retirer l'ancien du nouveau slot
-          // Trouver où était le groupe draggé
-          const oldSlots = getPlacedSlots(weekKey, groupe.id);
-          if (oldSlots.length > 0) {
-            const old = oldSlots[0];
-            setPlan(weekKey, old.jour, old.creneau, old.salleId, existing);
-          }
-          setPlan(weekKey, jour, creneau, salleId, groupe);
-        }
-      } else {
-        // Vérifier blocage journée
-        if (isSlotBlocked(weekKey, jour, creneau, salleId)) {
-          state.alerts = [`❌ Créneau bloqué par une réservation journée entière`];
-          render();
-          return;
-        }
-        
-        // Vérifier conflit formateur
-        const conflit = checkFormateurConflict(weekKey, jour, creneau, groupe, salleId);
-        if (conflit) {
-          state.alerts = [`⚠️ Conflit formateur : ${conflit.formateur} déjà sur ${conflit.groupe}`];
-          render();
-          return;
-        }
-        
-        // Retirer des anciens slots
-        const oldSlots = getPlacedSlots(weekKey, groupe.id);
-        for (const old of oldSlots) {
-          setPlan(weekKey, old.jour, old.creneau, old.salleId, null);
-        }
-        
-        // Placer au nouveau slot
-        setPlan(weekKey, jour, creneau, salleId, groupe);
-        state.alerts = [];
-      }
-      
-      state.draggedGroup = null;
-      render();
-    }
-    
-    // ============================================
-    // RENDU
-    // ============================================
-    
-    function render() {
-      const weekKey = getWeekKey(state.weekOffset);
-      const dates = getWeekDates(state.weekOffset);
-      
-      applyRecurrences();
-      
-      const app = document.getElementById("app");
-      app.innerHTML = `
-        <!-- HEADER -->
-        <header class="header">
-          <div class="logo">
-            <div class="logo-icon">📅</div>
-            Planning <span>Salles</span>
-          </div>
-          
-          <div class="week-nav">
-            <button onclick="navigateWeek(-1)">◀</button>
-            <span class="week-label">${formatWeekLabel(state.weekOffset)}</span>
-            <button onclick="navigateWeek(1)">▶</button>
-            <button onclick="navigateWeek(0, true)" class="${state.weekOffset === 0 ? 'active' : ''}">Auj.</button>
-          </div>
-          
-          <div class="header-actions">
-            <button class="btn btn-success" onclick="runAutoAffect()">
-              ⚡ Affectation auto
-            </button>
-            <button class="btn btn-default" onclick="openRecurrenceModal()">
-              🔄 Récurrence
-            </button>
-            <button class="btn btn-danger" onclick="clearWeek()">
-              🗑️ Vider semaine
-            </button>
-          </div>
-        </header>
-        
-        <!-- ONGLETS -->
-        <nav class="tabs">
-          <div class="tab ${state.currentTab === 'planning' ? 'active' : ''}" onclick="switchTab('planning')">
-            📊 Planning
-          </div>
-          <div class="tab ${state.currentTab === 'recurrences' ? 'active' : ''}" onclick="switchTab('recurrences')">
-            🔄 Récurrences
-            ${state.recurrences.length > 0 ? `<span class="tab-badge">${state.recurrences.length}</span>` : ''}
-          </div>
-          <div class="tab ${state.currentTab === 'groupes' ? 'active' : ''}" onclick="switchTab('groupes')">
-            👥 Groupes
-          </div>
-          <div class="tab ${state.currentTab === 'salles' ? 'active' : ''}" onclick="switchTab('salles')">
-            🏢 Salles
-          </div>
-        </nav>
-        
-        <!-- CONTENU ONGLET PLANNING -->
-        <div class="tab-content ${state.currentTab === 'planning' ? 'active' : ''}">
-          <!-- Sidebar -->
-          <aside class="sidebar">
-            ${renderSidebar(weekKey)}
-          </aside>
-          
-          <!-- Zone planning -->
-          <main class="planning-area">
-            <!-- Alertes -->
-            ${renderAlerts()}
-            
-            <!-- Toolbar -->
-            ${renderToolbar(weekKey)}
-            
-            <!-- Grilles par site -->
-            ${renderSiteGrid("CASABONA", weekKey, dates)}
-            ${renderSiteGrid("BABET", weekKey, dates)}
-          </main>
-        </div>
-        
-        <!-- CONTENU ONGLET RÉCURRENCES -->
-        <div class="tab-content-full ${state.currentTab === 'recurrences' ? 'active' : ''}">
-          ${renderRecurrencesPanel()}
-        </div>
-        
-        <!-- CONTENU ONGLET GROUPES -->
-        <div class="tab-content-full ${state.currentTab === 'groupes' ? 'active' : ''}">
-          ${renderGroupesPanel()}
-        </div>
-        
-        <!-- CONTENU ONGLET SALLES -->
-        <div class="tab-content-full ${state.currentTab === 'salles' ? 'active' : ''}">
-          ${renderSallesPanel()}
-        </div>
-        
-        <!-- Légende -->
-        <footer class="legend-bar">
-          <div class="legend-item">
-            <div class="legend-dot tsmel"></div>
-            TSMEL
-          </div>
-          <div class="legend-item">
-            <div class="legend-dot afc"></div>
-            AFC
-          </div>
-          <div class="legend-item">
-            <div class="legend-dot other"></div>
-            Autres
-          </div>
-          <div class="legend-item">
-            <div class="legend-dot journee"></div>
-            Journée entière
-          </div>
-        </footer>
-        
-        <!-- Modal -->
-        <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
-          <div class="modal" onclick="event.stopPropagation()">
-            <div class="modal-header">
-              <h2 class="modal-title" id="modal-title">Modal</h2>
-              <button class="modal-close" onclick="closeModalForce()">×</button>
-            </div>
-            <div class="modal-body" id="modal-body"></div>
-            <div class="modal-footer" id="modal-footer"></div>
-          </div>
-        </div>
-      `;
-      
-      // Réattacher les handlers drag & drop
-      attachDragHandlers();
-    }
-    
-    function renderSidebar(weekKey) {
-      const groupesNonPlaces = GROUPES.filter(g => !isGroupePlaced(weekKey, g.id));
-      const groupesPlaces = GROUPES.filter(g => isGroupePlaced(weekKey, g.id));
-      
-      return `
-        <div class="sidebar-section">
-          <div class="sidebar-title">
-            Groupes à placer
-            <span class="sidebar-count">${groupesNonPlaces.length}</span>
-          </div>
-          ${groupesNonPlaces.length === 0 ? `
-            <div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 12px;">
-              ✓ Tous les groupes sont placés
-            </div>
-          ` : groupesNonPlaces.map(g => `
-            <div class="group-card" draggable="true" data-groupe-id="${g.id}">
-              <div class="group-card-header">
-                <span class="group-name">${g.nom}</span>
-                <span class="group-badge ${getTypeClass(g.type)}">${g.type}</span>
-              </div>
-              <div class="group-meta">
-                <span class="group-meta-icon">👥 ${g.effectif}</span>
-                ${g.jour ? `<span class="group-meta-icon">📅 ${g.jour.slice(0,3)}</span>` : ''}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-        
-        <div class="sidebar-section">
-          <div class="sidebar-title">
-            Groupes placés
-            <span class="sidebar-count">${groupesPlaces.length}</span>
-          </div>
-          ${groupesPlaces.map(g => `
-            <div class="group-card placed">
-              <div class="group-card-header">
-                <span class="group-name">${g.nom}</span>
-                <span class="group-badge ${getTypeClass(g.type)}">${g.type}</span>
-              </div>
-              <div class="group-meta">
-                <span class="group-meta-icon">👥 ${g.effectif}</span>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-    
-    function renderAlerts() {
-      if (state.alerts.length === 0) return '';
-      
-      return `
-        <div class="alert-bar">
-          <span class="alert-icon">⚠️</span>
-          <div class="alert-content">
-            <div class="alert-title">Alertes d'affectation</div>
-            <ul class="alert-list">
-              ${state.alerts.map(a => `<li>${a}</li>`).join('')}
-            </ul>
-          </div>
-          <button class="alert-close" onclick="clearAlerts()">×</button>
-        </div>
-      `;
-    }
-    
-    function renderToolbar(weekKey) {
-      const stats = getStats(weekKey);
-      const statsCasa = getStats(weekKey, "CASABONA");
-      const statsBabet = getStats(weekKey, "BABET");
-      
-      return `
-        <div class="planning-toolbar">
-          <div class="filter-group">
-            <span class="filter-label">Créneaux :</span>
-            <div class="filter-buttons">
-              <button class="filter-btn ${state.creneauFilter === 'tous' ? 'active' : ''}" onclick="setCreneauFilter('tous')">Tous</button>
-              <button class="filter-btn ${state.creneauFilter === 'matin' ? 'active' : ''}" onclick="setCreneauFilter('matin')">Matin</button>
-              <button class="filter-btn ${state.creneauFilter === 'aprem' ? 'active' : ''}" onclick="setCreneauFilter('aprem')">Après-midi</button>
-              <button class="filter-btn ${state.creneauFilter === 'journee' ? 'active' : ''}" onclick="setCreneauFilter('journee')">Journée</button>
-            </div>
-          </div>
-          
-          <div class="toolbar-stats">
-            <div class="stat-item">
-              Casabona : <strong>${statsCasa.rate}%</strong> (${statsCasa.occupied}/${statsCasa.total})
-            </div>
-            <div class="stat-item">
-              Babet : <strong>${statsBabet.rate}%</strong> (${statsBabet.occupied}/${statsBabet.total})
-            </div>
-            <div class="stat-item">
-              Total : <strong>${stats.rate}%</strong>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-    
-    function renderSiteGrid(site, weekKey, dates) {
-      const salles = getSallesBySite(site);
-      const siteClass = site.toLowerCase();
-      
-      // Filtrer les créneaux selon le filtre actif
-      let creneauxToShow = [];
-      if (state.creneauFilter === 'tous') {
-        creneauxToShow = ["matin", "aprem", "journee"];
-      } else {
-        creneauxToShow = [state.creneauFilter];
-      }
-      
-      return `
-        <div class="site-block">
-          <div class="site-header ${siteClass}">
-            <div class="site-dot ${siteClass}"></div>
-            <span class="site-name ${siteClass}">${site}</span>
-            <span class="site-stats">${salles.length} salles • ${salles.reduce((a, s) => a + s.cap, 0)} places</span>
-          </div>
-          
-          <div style="overflow-x: auto;">
-            <table class="planning-grid">
-              <thead>
-                <tr>
-                  <th class="th-corner"></th>
-                  ${salles.map(s => `
-                    <th class="th-salle">
-                      <div class="salle-name">${s.nom}</div>
-                      <div class="salle-cap">${s.cap} places</div>
-                    </th>
-                  `).join('')}
-                </tr>
-              </thead>
-              <tbody>
-                ${JOURS.map((jour, jourIdx) => creneauxToShow.map(creneau => `
-                  <tr>
-                    <td class="row-header ${creneau === 'journee' ? 'journee' : ''}">
-                      <div class="row-day">${jour}</div>
-                      <div class="row-date">${formatDate(dates[jourIdx])}</div>
-                      <div class="row-creneau ${creneau === 'journee' ? 'journee' : ''}">${CRENEAU_LABELS[creneau]}</div>
-                    </td>
-                    ${salles.map(salle => renderSlotCell(weekKey, jour, creneau, salle)).join('')}
-                  </tr>
-                `).join('')).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-    
-    function renderSlotCell(weekKey, jour, creneau, salle) {
-      const groupe = getPlan(weekKey, jour, creneau, salle.id);
-      const isBlocked = isSlotBlocked(weekKey, jour, creneau, salle.id);
-      const isJournee = creneau === "journee";
-      
-      if (groupe) {
-        const typeClass = getTypeClass(groupe.type);
-        return `
-          <td class="slot-cell ${isJournee ? 'journee' : ''}"
-              ondragover="handleDragOverSlot(event)"
-              ondragleave="handleDragLeaveSlot(event)"
-              ondrop="handleDropSlot(event, '${jour}', '${creneau}', ${salle.id})">
-            <div class="slot-filled ${typeClass} ${isJournee ? 'journee' : ''}" 
-                 draggable="true"
-                 data-groupe-id="${groupe.id}">
-              <span class="slot-type-tag ${typeClass}">${groupe.type}</span>
-              <button class="slot-delete" onclick="removeFromSlot('${weekKey}', '${jour}', '${creneau}', ${salle.id})">×</button>
-              <div class="slot-group-name">${groupe.nom}</div>
-              <div class="slot-formateur">${(groupe.formateurs || []).slice(0, 2).join(", ") || "—"}</div>
-              <div class="slot-effectif">👥 ${groupe.effectif}/${salle.cap}</div>
-            </div>
-          </td>
-        `;
-      }
-      
-      if (isBlocked) {
-        return `
-          <td class="slot-cell ${isJournee ? 'journee' : ''}">
-            <div class="slot-empty ${isJournee ? 'journee' : ''}" style="background: var(--bg-muted); border-color: transparent;">
-              <span style="font-size: 9px;">Bloqué</span>
-            </div>
-          </td>
-        `;
-      }
-      
-      return `
-        <td class="slot-cell ${isJournee ? 'journee' : ''}"
-            ondragover="handleDragOverSlot(event)"
-            ondragleave="handleDragLeaveSlot(event)"
-            ondrop="handleDropSlot(event, '${jour}', '${creneau}', ${salle.id})">
-          <div class="slot-empty ${isJournee ? 'journee' : ''}">
-            <span>Libre</span>
-          </div>
-        </td>
-      `;
-    }
-    
-    function renderRecurrencesPanel() {
-      return `
-        <div class="recurrence-panel">
-          <div class="recurrence-header">
-            <h2 class="recurrence-title">Récurrences actives</h2>
-            <button class="btn btn-primary" onclick="openRecurrenceModal()">
-              + Nouvelle récurrence
-            </button>
-          </div>
-          
-          ${state.recurrences.length === 0 ? `
-            <div class="empty-state">
-              <div class="empty-state-icon">🔄</div>
-              <p class="empty-state-text">Aucune récurrence configurée.<br>Créez-en une pour automatiser les affectations.</p>
-            </div>
-          ` : `
-            <div class="recurrence-list">
-              ${state.recurrences.map(rec => {
-                const groupe = GROUPES.find(g => g.id === rec.groupeId);
-                const salle = SALLES.find(s => s.id === rec.salleId);
-                return `
-                  <div class="recurrence-item">
-                    <div class="recurrence-info">
-                      <div class="recurrence-name">${groupe?.nom || 'Groupe inconnu'} → ${salle?.nom || 'Salle inconnue'}</div>
-                      <div class="recurrence-desc">
-                        ${rec.jours.join(", ")} • ${CRENEAU_LABELS[rec.creneau]} • ${rec.nbSemaines} semaines
-                      </div>
-                    </div>
-                    ${rec.exceptions?.length > 0 ? `
-                      <span class="recurrence-badge">${rec.exceptions.length} exception(s)</span>
-                    ` : ''}
-                    <button class="recurrence-delete" onclick="deleteRecurrenceConfirm('${rec.id}')">🗑️</button>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `}
-        </div>
-      `;
-    }
-    
-    function renderGroupesPanel() {
-      return `
-        <div class="groupes-panel">
-          <div class="groupes-header">
-            <h2 class="groupes-title">Gestion des groupes (${GROUPES.length})</h2>
-            <button class="btn btn-primary" onclick="openGroupeModal()">
-              + Nouveau groupe
-            </button>
-          </div>
-          
-          <div class="groupes-table-wrap">
-            <table class="groupes-table">
-              <thead>
-                <tr>
-                  <th>Nom</th>
-                  <th>Type</th>
-                  <th>Effectif</th>
-                  <th>Jour préféré</th>
-                  <th>Formateurs</th>
-                  <th>Priorité site</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${GROUPES.map(g => `
-                  <tr>
-                    <td><strong>${g.nom}</strong></td>
-                    <td><span class="group-badge ${getTypeClass(g.type)}">${g.type}</span></td>
-                    <td>👥 ${g.effectif}</td>
-                    <td>${g.jour || "—"}</td>
-                    <td>${(g.formateurs || []).map(f => `<span class="formateur-tag">${f}</span>`).join('') || "—"}</td>
-                    <td>
-                      ${g.prioriteSite ? `<span class="priority-chip ${g.prioriteSite.toLowerCase()}">${g.prioriteSite}</span>` : "—"}
-                    </td>
-                    <td>
-                      <div class="action-btns">
-                        <button class="action-btn" onclick="openGroupeModal('${g.id}')" title="Modifier">✏️</button>
-                        <button class="action-btn delete" onclick="deleteGroupeConfirm('${g.id}')" title="Supprimer">🗑️</button>
-                      </div>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-    
-    function renderSallesPanel() {
-      return `
-        <div class="groupes-panel">
-          <div class="groupes-header">
-            <h2 class="groupes-title">Gestion des salles (${SALLES.length})</h2>
-            <button class="btn btn-primary" onclick="openSalleModal()">
-              + Nouvelle salle
-            </button>
-          </div>
-          
-          <div class="salles-grid">
-            ${SALLES.map(s => `
-              <div class="salle-card ${s.site.toLowerCase()}">
-                <div class="salle-card-actions">
-                  <button class="action-btn" onclick="openSalleModal(${s.id})" title="Modifier">✏️</button>
-                </div>
-                <div class="salle-card-header">
-                  <span class="salle-card-name">${s.nom}</span>
-                  <span class="salle-card-site ${s.site.toLowerCase()}">${s.site}</span>
-                </div>
-                <div class="salle-card-cap">
-                  ${s.cap} <span>places</span>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-    
-    // ============================================
-    // HANDLERS DRAG & DROP
-    // ============================================
-    
-    function attachDragHandlers() {
-      document.querySelectorAll('.group-card[draggable="true"]').forEach(el => {
-        el.addEventListener('dragstart', (e) => {
-          const groupeId = el.dataset.groupeId;
-          const groupe = GROUPES.find(g => g.id === groupeId);
-          if (groupe) handleDragStart(e, groupe);
-        });
-        el.addEventListener('dragend', handleDragEnd);
+        html+=`</td>`;
       });
-      
-      document.querySelectorAll('.slot-filled[draggable="true"]').forEach(el => {
-        el.addEventListener('dragstart', (e) => {
-          const groupeId = el.dataset.groupeId;
-          const groupe = GROUPES.find(g => g.id === groupeId);
-          if (groupe) handleDragStart(e, groupe);
-        });
-        el.addEventListener('dragend', handleDragEnd);
-      });
+      html+=`</tr>`;
+    });
+
+    // Séparateur entre jours
+    if(ji<JOURS.length-1){
+      html+=`<tr class="day-sep"><td colspan="${salles.length+1}"></td></tr>`;
     }
-    
-    // Handlers globaux pour drop
-    window.handleDragOverSlot = (e) => {
-      e.preventDefault();
-      e.currentTarget.classList.add('drag-over');
-    };
-    
-    window.handleDragLeaveSlot = (e) => {
-      e.currentTarget.classList.remove('drag-over');
-    };
-    
-    window.handleDropSlot = (e, jour, creneau, salleId) => {
-      handleDrop(e, jour, creneau, salleId);
-    };
-    
-    // ============================================
-    // ACTIONS GLOBALES
-    // ============================================
-    
-    window.navigateWeek = (delta, reset = false) => {
-      if (reset) {
-        state.weekOffset = 0;
-      } else {
-        state.weekOffset += delta;
-      }
-      render();
-    };
-    
-    window.switchTab = (tab) => {
-      state.currentTab = tab;
-      render();
-    };
-    
-    window.setCreneauFilter = (filter) => {
-      state.creneauFilter = filter;
-      render();
-    };
-    
-    window.runAutoAffect = () => {
-      autoAffect();
-      render();
-    };
-    
-    window.clearWeek = () => {
-      if (confirm("Vider tout le planning de cette semaine ?")) {
-        const weekKey = getWeekKey(state.weekOffset);
-        delete state.plan[weekKey];
-        saveState();
-        render();
-      }
-    };
-    
-    window.clearAlerts = () => {
-      state.alerts = [];
-      render();
-    };
-    
-    window.removeFromSlot = (weekKey, jour, creneau, salleId) => {
-      setPlan(weekKey, jour, creneau, salleId, null);
-      render();
-    };
-    
-    window.deleteRecurrenceConfirm = (recId) => {
-      if (confirm("Supprimer cette récurrence ?")) {
-        deleteRecurrence(recId);
-        render();
-      }
-    };
-    
-    window.deleteGroupeConfirm = (groupeId) => {
-      const groupe = GROUPES.find(g => g.id === groupeId);
-      if (confirm(`Supprimer le groupe "${groupe?.nom}" ? Il sera retiré de tous les plannings.`)) {
-        // Retirer du tableau
-        const idx = GROUPES.findIndex(g => g.id === groupeId);
-        if (idx !== -1) GROUPES.splice(idx, 1);
-        
-        // Retirer des plannings
-        for (const weekKey of Object.keys(state.plan)) {
-          for (const jour of Object.keys(state.plan[weekKey] || {})) {
-            for (const creneau of Object.keys(state.plan[weekKey][jour] || {})) {
-              for (const salleId of Object.keys(state.plan[weekKey][jour][creneau] || {})) {
-                if (state.plan[weekKey][jour][creneau][salleId]?.id === groupeId) {
-                  delete state.plan[weekKey][jour][creneau][salleId];
-                }
-              }
+  });
+
+  html+=`</tbody></table></div></div>`;
+  return html;
+}
+
+function renderGrid(){
+  const area=document.getElementById("grid-area");
+  area.innerHTML=renderSiteBlock("CASABONA",CASA_S)+renderSiteBlock("BABET",BABET_S);
+  attachGridEvents();
+}
+
+function attachGridEvents(){
+  document.querySelectorAll(".slot-td").forEach(td=>{
+    td.addEventListener("dragover",e=>{e.preventDefault();td.classList.add("drag-over");});
+    td.addEventListener("dragleave",()=>td.classList.remove("drag-over"));
+    td.addEventListener("drop",e=>{
+      e.preventDefault();td.classList.remove("drag-over");
+      const[tj,tc,tsidStr]=td.dataset.slot.split("|");
+      const ts=parseInt(tsidStr);
+      const salle=SALLES.find(s=>s.id===ts);
+      if(!salle)return;
+      try{
+        const raw=JSON.parse(e.dataTransfer.getData("text/plain"));
+        const w=curW();
+
+        if(raw.type==="palette"){
+          const g=GROUPES.find(x=>x.id===raw.gid);if(!g)return;
+          if(salle.cap<g.effectif){showAlert([`❌ Capacité insuffisante : ${salle.nom} (${salle.cap} places) pour ${g.nom} (${g.effectif} pers.)`]);return;}
+          if(tc==="Journée"){
+            if(isJourBusy(tj,ts,w)){showAlert([`❌ ${salle.nom} déjà occupée le ${tj}`]);return;}
+            setJournee(tj,ts,{...g},w);
+          }else{
+            if(getSlot(tj,"Journée",ts,w)){showAlert([`❌ Journée entière déjà réservée sur ${salle.nom} le ${tj}`]);return;}
+            if(getSlot(tj,tc,ts,w)){showAlert([`❌ ${salle.nom} déjà occupée (${tc})`]);return;}
+            const conf=checkFormateurConflict(tj,tc,g,ts,w);
+            if(conf){showAlert([`⚠️ Conflit formateur : ${conf.formateur} est déjà sur ${conf.groupe}`]);return;}
+            setSlot(tj,tc,ts,{...g},w);
+          }
+
+        }else if(raw.type==="slot"){
+          const[sj,sc,ssidStr]=raw.slot.split("|");const ss=parseInt(ssidStr);
+          const srcData=getSlot(sj,sc,ss,w);if(!srcData)return;
+          if(sj===tj&&sc===tc&&ss===ts)return;
+          if(salle.cap<srcData.effectif){showAlert([`❌ Capacité de ${salle.nom} insuffisante`]);return;}
+          const srcSalle=SALLES.find(s=>s.id===ss);
+          const tgtData=getSlot(tj,tc,ts,w);
+
+          if(tc==="Journée"){
+            if(tgtData){
+              if(!srcSalle||srcSalle.cap<tgtData.effectif){showAlert([`❌ Échange impossible : capacité insuffisante`]);return;}
+              delSlot(sj,sc,ss,w);setJournee(sj,ss,tgtData,w);
+            }else{
+              delSlot(sj,sc,ss,w);
             }
+            setJournee(tj,ts,srcData,w);
+          }else{
+            delSlot(sj,sc,ss,w);
+            if(tgtData&&srcSalle&&srcSalle.cap>=tgtData.effectif)setSlot(sj,sc,ss,tgtData,w);
+            const conf=checkFormateurConflict(tj,tc,srcData,ts,w);
+            if(conf){showAlert([`⚠️ Conflit formateur : ${conf.formateur} est déjà sur ${conf.groupe}`]);return;}
+            setSlot(tj,tc,ts,srcData,w);
           }
         }
-        
-        // Retirer des récurrences
-        state.recurrences = state.recurrences.filter(r => r.groupeId !== groupeId);
-        
-        saveState();
         render();
-      }
-    };
-    
-    // ============================================
-    // MODALES
-    // ============================================
-    
-    function openModal(title, bodyHTML, footerHTML) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = bodyHTML;
-      document.getElementById('modal-footer').innerHTML = footerHTML;
-      document.getElementById('modal-overlay').classList.add('open');
-    }
-    
-    window.closeModal = (e) => {
-      if (e && e.target.id !== 'modal-overlay') return;
-      document.getElementById('modal-overlay').classList.remove('open');
-    };
-    
-    window.closeModalForce = () => {
-      document.getElementById('modal-overlay').classList.remove('open');
-    };
-    
-    window.openRecurrenceModal = () => {
-      const weekKey = getWeekKey(state.weekOffset);
-      const groupesDisponibles = GROUPES;
-      
-      const bodyHTML = `
-        <div class="form-row">
-          <label class="form-label">Groupe</label>
-          <select class="form-select" id="rec-groupe">
-            <option value="">— Sélectionner un groupe —</option>
-            ${groupesDisponibles.map(g => `<option value="${g.id}">${g.nom} (${g.type})</option>`).join('')}
-          </select>
-        </div>
-        
-        <div class="form-row">
-          <label class="form-label">Jours de la semaine</label>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            ${JOURS.map(j => `
-              <label style="display: flex; align-items: center; gap: 4px; font-size: 13px;">
-                <input type="checkbox" value="${j}" class="rec-jour"> ${j}
-              </label>
-            `).join('')}
-          </div>
-        </div>
-        
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Créneau</label>
-            <select class="form-select" id="rec-creneau">
-              <option value="matin">Matin</option>
-              <option value="aprem">Après-midi</option>
-              <option value="journee">Journée entière</option>
-            </select>
-          </div>
-          
-          <div class="form-row">
-            <label class="form-label">Salle</label>
-            <select class="form-select" id="rec-salle">
-              ${SALLES.map(s => `<option value="${s.id}">${s.site} · ${s.nom} (${s.cap} pl.)</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        
-        <div class="form-row">
-          <label class="form-label">Nombre de semaines</label>
-          <input type="number" class="form-input" id="rec-semaines" value="4" min="1" max="52" style="width: 100px;">
-        </div>
-        
-        <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
-          La récurrence commencera à partir de la semaine actuelle (${formatWeekLabel(state.weekOffset)}).
-        </p>
-      `;
-      
-      const footerHTML = `
-        <button class="btn btn-default" onclick="closeModalForce()">Annuler</button>
-        <button class="btn btn-primary" onclick="saveRecurrence()">Créer la récurrence</button>
-      `;
-      
-      openModal("Nouvelle récurrence", bodyHTML, footerHTML);
-    };
-    
-    window.saveRecurrence = () => {
-      const groupeId = document.getElementById('rec-groupe').value;
-      const jours = Array.from(document.querySelectorAll('.rec-jour:checked')).map(cb => cb.value);
-      const creneau = document.getElementById('rec-creneau').value;
-      const salleId = parseInt(document.getElementById('rec-salle').value);
-      const nbSemaines = parseInt(document.getElementById('rec-semaines').value) || 4;
-      
-      if (!groupeId) {
-        alert("Veuillez sélectionner un groupe.");
-        return;
-      }
-      
-      if (jours.length === 0) {
-        alert("Veuillez sélectionner au moins un jour.");
-        return;
-      }
-      
-      addRecurrence({ groupeId, jours, creneau, salleId, nbSemaines });
-      closeModalForce();
+      }catch(err){console.error(err);}
+    });
+  });
+
+  document.querySelectorAll(".slot-filled[draggable]").forEach(el=>{
+    el.addEventListener("dragstart",e=>{
+      e.stopPropagation();
+      dragSrc={type:"slot",slot:el.dataset.slot};
+      e.dataTransfer.setData("text/plain",JSON.stringify(dragSrc));
+    });
+  });
+
+  document.querySelectorAll(".btn-del").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.stopPropagation();
+      const[j,c,sid]=btn.dataset.slot.split("|");
+      delSlot(j,c,parseInt(sid));
       render();
-    };
-    
-    window.openGroupeModal = (groupeId = null) => {
-      const groupe = groupeId ? GROUPES.find(g => g.id === groupeId) : null;
-      const isEdit = !!groupe;
-      
-      const bodyHTML = `
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Nom du groupe *</label>
-            <input type="text" class="form-input" id="grp-nom" value="${groupe?.nom || ''}" placeholder="Ex: TSMEL AT1">
-          </div>
-          
-          <div class="form-row">
-            <label class="form-label">Type de formation</label>
-            <select class="form-select" id="grp-type">
-              ${['TSMEL', 'AFC', 'TLE', 'MUM', 'AMUM', 'REM', 'CV', 'ASCOM', 'FPA', 'GRAPHISTE', 'NTC', 'CDA', 'AUTRE'].map(t => 
-                `<option value="${t}" ${groupe?.type === t ? 'selected' : ''}>${t}</option>`
-              ).join('')}
-            </select>
-          </div>
-        </div>
-        
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Effectif</label>
-            <input type="number" class="form-input" id="grp-effectif" value="${groupe?.effectif || 10}" min="1" max="60">
-          </div>
-          
-          <div class="form-row">
-            <label class="form-label">Jour préféré</label>
-            <select class="form-select" id="grp-jour">
-              <option value="">— Aucune préférence —</option>
-              ${JOURS.map(j => `<option value="${j}" ${groupe?.jour === j ? 'selected' : ''}>${j}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Priorité site</label>
-            <select class="form-select" id="grp-psite">
-              <option value="">— Aucune préférence —</option>
-              <option value="CASABONA" ${groupe?.prioriteSite === 'CASABONA' ? 'selected' : ''}>CASABONA</option>
-              <option value="BABET" ${groupe?.prioriteSite === 'BABET' ? 'selected' : ''}>BABET</option>
-            </select>
-          </div>
-          
-          <div class="form-row">
-            <label class="form-label">Salle préférée</label>
-            <select class="form-select" id="grp-psalle">
-              <option value="">— Aucune préférence —</option>
-              ${SALLES.map(s => `<option value="${s.id}" ${groupe?.prioriteSalle === s.id ? 'selected' : ''}>${s.site} · ${s.nom}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        
-        <div class="form-row">
-          <label class="form-label">Formateurs (un par ligne)</label>
-          <textarea class="form-input" id="grp-formateurs" rows="3" placeholder="DUPONT Jean&#10;MARTIN Marie">${(groupe?.formateurs || []).join('\n')}</textarea>
-        </div>
-      `;
-      
-      const footerHTML = `
-        <button class="btn btn-default" onclick="closeModalForce()">Annuler</button>
-        ${isEdit ? `<button class="btn btn-danger" onclick="deleteGroupeConfirm('${groupeId}'); closeModalForce();">Supprimer</button>` : ''}
-        <button class="btn btn-primary" onclick="saveGroupe('${groupeId || ''}')">${isEdit ? 'Enregistrer' : 'Créer'}</button>
-      `;
-      
-      openModal(isEdit ? `Modifier ${groupe.nom}` : "Nouveau groupe", bodyHTML, footerHTML);
-    };
-    
-    window.saveGroupe = (groupeId) => {
-      const nom = document.getElementById('grp-nom').value.trim();
-      if (!nom) {
-        alert("Le nom est obligatoire.");
-        return;
-      }
-      
-      const type = document.getElementById('grp-type').value;
-      const effectif = parseInt(document.getElementById('grp-effectif').value) || 10;
-      const jour = document.getElementById('grp-jour').value;
-      const prioriteSite = document.getElementById('grp-psite').value;
-      const prioriteSalleRaw = document.getElementById('grp-psalle').value;
-      const prioriteSalle = prioriteSalleRaw ? parseInt(prioriteSalleRaw) : "";
-      const formateursText = document.getElementById('grp-formateurs').value;
-      const formateurs = formateursText.split('\n').map(f => f.trim()).filter(Boolean);
-      
-      if (groupeId) {
-        // Mise à jour
-        const groupe = GROUPES.find(g => g.id === groupeId);
-        if (groupe) {
-          Object.assign(groupe, { nom, type, effectif, jour, prioriteSite, prioriteSalle, formateurs });
-        }
-      } else {
-        // Création
-        GROUPES.push({
-          id: "g" + Date.now(),
-          nom, type, effectif, jour, prioriteSite, prioriteSalle, formateurs
-        });
-      }
-      
-      closeModalForce();
-      render();
-    };
-    
-    window.openSalleModal = (salleId = null) => {
-      const salle = salleId ? SALLES.find(s => s.id === salleId) : null;
-      const isEdit = !!salle;
-      
-      const bodyHTML = `
-        <div class="form-grid">
-          <div class="form-row">
-            <label class="form-label">Nom de la salle *</label>
-            <input type="text" class="form-input" id="salle-nom" value="${salle?.nom || ''}" placeholder="Ex: Salle 12">
-          </div>
-          
-          <div class="form-row">
-            <label class="form-label">Site *</label>
-            <select class="form-select" id="salle-site">
-              <option value="CASABONA" ${salle?.site === 'CASABONA' ? 'selected' : ''}>CASABONA</option>
-              <option value="BABET" ${salle?.site === 'BABET' ? 'selected' : ''}>BABET</option>
-            </select>
-          </div>
-        </div>
-        
-        <div class="form-row">
-          <label class="form-label">Capacité (places)</label>
-          <input type="number" class="form-input" id="salle-cap" value="${salle?.cap || 10}" min="1" max="100" style="width: 100px;">
-        </div>
-      `;
-      
-      const footerHTML = `
-        <button class="btn btn-default" onclick="closeModalForce()">Annuler</button>
-        <button class="btn btn-primary" onclick="saveSalle(${salleId || 0})">${isEdit ? 'Enregistrer' : 'Créer'}</button>
-      `;
-      
-      openModal(isEdit ? `Modifier ${salle.nom}` : "Nouvelle salle", bodyHTML, footerHTML);
-    };
-    
-    window.saveSalle = (salleId) => {
-      const nom = document.getElementById('salle-nom').value.trim();
-      if (!nom) {
-        alert("Le nom est obligatoire.");
-        return;
-      }
-      
-      const site = document.getElementById('salle-site').value;
-      const cap = parseInt(document.getElementById('salle-cap').value) || 10;
-      
-      if (salleId) {
-        // Mise à jour
-        const salle = SALLES.find(s => s.id === salleId);
-        if (salle) {
-          Object.assign(salle, { nom, site, cap });
-        }
-      } else {
-        // Création
-        const maxId = Math.max(...SALLES.map(s => s.id), 0);
-        SALLES.push({
-          id: maxId + 1,
-          nom, site, cap
-        });
-      }
-      
-      closeModalForce();
-      render();
-    };
-    
-    // ============================================
-    // INITIALISATION
-    // ============================================
-    
-    loadState();
-    render();
-  </script>
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// ALERTES
+// ══════════════════════════════════════════════════════════════
+function showAlert(list,isError=false){
+  const area=document.getElementById("alert-area");
+  if(!list?.length){area.style.display="none";return;}
+  area.style.display="flex";
+  area.className="alert-bar"+(isError?" error":"");
+  document.getElementById("alert-list").innerHTML=list.map(a=>`<li>${a}</li>`).join("");
+}
+
+// ══════════════════════════════════════════════════════════════
+// PANNEAU RÉCURRENCES
+// ══════════════════════════════════════════════════════════════
+function renderRecurPanel(){
+  const div=document.getElementById("recur-panel-body");
+  if(!div)return;
+  if(!recurrences.length){
+    div.innerHTML=`<div class="empty"><div class="empty-icon">🔄</div><p class="empty-txt">Aucune récurrence configurée.<br>Créez-en une pour automatiser les affectations.</p></div>`;
+    return;
+  }
+  div.innerHTML=`<div class="recur-list">`+recurrences.map(r=>{
+    const modeLabel=r.mode==="full"?"Semaine entière":`${r.jour} uniquement`;
+    return `<div class="recur-item">
+      <div>
+        <div class="recur-lbl">📋 ${modeLabel}</div>
+        <div class="recur-desc">Depuis ${r.sourceWeek} · ${r.nbSemaines} sem. de répétition</div>
+      </div>
+      <span class="recur-badge">×${r.nbSemaines} semaines</span>
+      <button class="recur-del" onclick="deleteRecur('${r.id}')">🗑️</button>
+    </div>`;
+  }).join("")+`</div>`;
+}
+
+function deleteRecur(id){
+  if(!confirm("Supprimer cette récurrence ?"))return;
+  recurrences=recurrences.filter(r=>r.id!==id);
+  saveLS();render();
+}
+
+// ══════════════════════════════════════════════════════════════
+// PANNEAU GROUPES
+// ══════════════════════════════════════════════════════════════
+function renderGroupesTab(){
+  const wrap=document.getElementById("groupes-table-wrap");
+  const cnt=document.getElementById("grp-count");
+  if(!wrap||!cnt)return;
+  cnt.textContent=GROUPES.length;
+  if(!GROUPES.length){wrap.innerHTML=`<div class="empty"><p class="empty-txt">Aucun groupe configuré.</p></div>`;return;}
+  let html=`<div style="overflow-x:auto"><table class="gt"><thead><tr>
+    <th>Nom</th><th>Type</th><th>Jour</th><th>Effectif</th><th>Formateurs</th><th>Priorité site</th><th>Actions</th>
+  </tr></thead><tbody>`;
+  GROUPES.forEach(g=>{
+    const c=gc(g.type);
+    const forms=g.formateurs.length?g.formateurs.map(f=>`<span class="form-tag">${f}</span>`).join(" "):`<span style="color:var(--text-3)">—</span>`;
+    html+=`<tr>
+      <td><strong>${g.nom}</strong></td>
+      <td><span class="badge" style="background:${c.bg};border-color:${c.bd};color:${c.tx}">${g.type}</span></td>
+      <td>${g.jour||`<span style="color:var(--text-3)">Tous</span>`}</td>
+      <td>👥 ${g.effectif}</td>
+      <td>${forms}</td>
+      <td>${g.prioriteSite?`<span class="prio-chip">⭐ ${g.prioriteSite}</span>`:`<span style="color:var(--text-3)">—</span>`}</td>
+      <td><div class="act-btns">
+        <button class="act-btn" onclick="openGroupModal('${g.id}')">✏️ Modifier</button>
+        <button class="act-btn del" onclick="deleteGroupe('${g.id}')">🗑️</button>
+      </div></td>
+    </tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  wrap.innerHTML=html;
+}
+
+function deleteGroupe(id){
+  const g=GROUPES.find(x=>x.id===id);
+  if(!g||!confirm(`Supprimer "${g.nom}" ? Il sera retiré de tous les plannings.`))return;
+  GROUPES.splice(GROUPES.findIndex(x=>x.id===id),1);
+  Object.keys(plan).forEach(wk=>JOURS.forEach(j=>CRENEAUX.forEach(c=>
+    SALLES.forEach(s=>{if(plan[wk]?.[j]?.[c]?.[s.id]?.id===id)delete plan[wk][j][c][s.id];})
+  )));
+  saveLS();render();
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODAL UTILS
+// ══════════════════════════════════════════════════════════════
+function openModal(titleHTML,bodyHTML,footerHTML){
+  const box=document.getElementById("modal-box");
+  box.innerHTML=`
+    <div class="modal-hd">
+      <span class="modal-title">${titleHTML}</span>
+      <button class="btn-sm" style="padding:4px 8px" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">${bodyHTML}</div>
+    <div class="modal-ft">${footerHTML}</div>`;
+  document.getElementById("modal-layer").style.display="flex";
+}
+function closeModal(){document.getElementById("modal-layer").style.display="none";}
+
+// ══════════════════════════════════════════════════════════════
+// MODAL RÉCURRENCE
+// ══════════════════════════════════════════════════════════════
+function openRecurModal(){
+  openModal("🔄 Nouvelle récurrence",`
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-lbl">Mode de répétition</label>
+        <select class="form-sel" id="r-mode" onchange="document.getElementById('r-jour-row').style.display=this.value==='jour'?'block':'none'">
+          <option value="full">Semaine entière (tous les groupes)</option>
+          <option value="jour">Jour spécifique uniquement</option>
+        </select>
+      </div>
+      <div class="form-row" id="r-jour-row" style="display:none">
+        <label class="form-lbl">Jour à répéter</label>
+        <select class="form-sel" id="r-jour">${JOURS.map(j=>`<option>${j}</option>`).join("")}</select>
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">Nombre de semaines</label>
+        <input type="number" class="form-in" id="r-nb" value="4" min="1" max="52" style="width:100px">
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">Semaine de référence</label>
+        <select class="form-sel" id="r-srcw">
+          <option value="0">Semaine actuelle (${fwk(weekOff)})</option>
+          <option value="-1">Semaine précédente</option>
+          <option value="-2">Semaine d'avant</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-note">
+      La récurrence copie le planning de la semaine de référence sur les N semaines suivantes.
+      Les créneaux déjà occupés ne sont <strong>pas écrasés</strong>.
+    </div>`,
+    `<button class="btn-sm" onclick="closeModal()">Annuler</button>
+     <button class="btn-sm primary" onclick="saveRecur()">Créer la récurrence</button>`
+  );
+}
+
+function saveRecur(){
+  const mode=document.getElementById("r-mode").value;
+  const jour=document.getElementById("r-jour").value;
+  const nb=parseInt(document.getElementById("r-nb").value)||4;
+  const srcDelta=parseInt(document.getElementById("r-srcw").value)||0;
+  const srcOff=weekOff+srcDelta;
+  recurrences.push({
+    id:"r"+Date.now(),
+    mode,jour:mode==="jour"?jour:"",
+    nbSemaines:nb,
+    sourceWeekOff:srcOff,
+    sourceWeek:wkey(srcOff),
+  });
+  applyRecurrences();
+  saveLS();
+  closeModal();
+  render();
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODAL GROUPE
+// ══════════════════════════════════════════════════════════════
+function openGroupModal(id){
+  const g=id?GROUPES.find(x=>x.id===id):null;
+  let tmpForms=g?[...g.formateurs]:[];
+
+  function fHtml(){
+    return tmpForms.map((f,i)=>`<div class="gm-form-row">
+      <input type="text" class="form-in" value="${f}" style="flex:1" oninput="window._gfTmp[${i}]=this.value">
+      <button class="tag-del" type="button" onclick="window._gfDel(${i})">×</button>
+    </div>`).join("")+`<button class="btn-sm" type="button" onclick="window._gfAdd()" style="margin-top:4px;font-size:10px">+ Ajouter formateur</button>`;
+  }
+
+  window._gfTmp=tmpForms;
+  window._gfDel=(i)=>{tmpForms.splice(i,1);document.getElementById("gm-forms-wrap").innerHTML=fHtml();};
+  window._gfAdd=()=>{tmpForms.push("");document.getElementById("gm-forms-wrap").innerHTML=fHtml();};
+
+  const allTypes=["TSMEL","AFC","TLE","MUM","AMUM","REM","CV","ASCOM","FPA","GRAPHISTE","NTC","CDA"];
+
+  openModal(g?`✏️ Modifier ${g.nom}`:"➕ Nouveau groupe",`
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-lbl">Nom du groupe *</label>
+        <input type="text" class="form-in" id="gm-nom" value="${g?.nom||""}" placeholder="Ex: TSMEL Lundi">
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">Type de formation</label>
+        <select class="form-sel" id="gm-type">${allTypes.map(t=>`<option${g?.type===t?" selected":""}>${t}</option>`).join("")}</select>
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">Jour préféré (vide = tous)</label>
+        <select class="form-sel" id="gm-jour">
+          <option value="">— Tous les jours —</option>
+          ${JOURS.map(j=>`<option value="${j}"${g?.jour===j?" selected":""}>${j}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">Effectif (participants)</label>
+        <input type="number" class="form-in" id="gm-eff" value="${g?.effectif||10}" min="1" max="60">
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">Priorité site</label>
+        <select class="form-sel" id="gm-psite">
+          <option value="">— Aucune préférence —</option>
+          <option value="CASABONA"${g?.prioriteSite==="CASABONA"?" selected":""}>CASABONA en priorité</option>
+          <option value="BABET"${g?.prioriteSite==="BABET"?" selected":""}>BABET en priorité</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">Salle préférée</label>
+        <select class="form-sel" id="gm-psalle">
+          <option value="">— Aucune préférence —</option>
+          ${SALLES.map(s=>`<option value="${s.id}"${g?.prioriteSalle===s.id?" selected":""}>${s.site} · ${s.nom} (${s.cap} pl.)</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">Formateurs</label>
+      <div id="gm-forms-wrap">${fHtml()}</div>
+    </div>`,
+    `<button class="btn-sm" onclick="closeModal()">Annuler</button>
+     ${g?`<button class="btn-sm danger" onclick="deleteGroupe('${g.id}');closeModal()">Supprimer</button>`:""}
+     <button class="btn-sm primary" onclick="saveGroupe('${id||""}')">${g?"Enregistrer":"Créer le groupe"}</button>`
+  );
+}
+
+function saveGroupe(id){
+  const nom=document.getElementById("gm-nom").value.trim();
+  if(!nom){alert("Le nom est obligatoire.");return;}
+  document.querySelectorAll("#gm-forms-wrap input").forEach((inp,i)=>{window._gfTmp[i]=inp.value.trim();});
+  const formateurs=window._gfTmp.filter(Boolean);
+  const data={
+    nom,
+    type:document.getElementById("gm-type").value,
+    jour:document.getElementById("gm-jour").value,
+    effectif:parseInt(document.getElementById("gm-eff").value)||10,
+    prioriteSite:document.getElementById("gm-psite").value,
+    prioriteSalle:document.getElementById("gm-psalle").value?parseInt(document.getElementById("gm-psalle").value):"",
+    formateurs,
+  };
+  if(id){
+    const g=GROUPES.find(x=>x.id===id);
+    if(g)Object.assign(g,data);
+  }else{
+    GROUPES.push({id:"g"+Date.now(),...data});
+  }
+  saveLS();closeModal();render();
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION / TABS
+// ══════════════════════════════════════════════════════════════
+function switchTab(tab){
+  curTab=tab;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));
+  document.getElementById("tab-planning").style.display=tab==="planning"?"flex":"none";
+  document.getElementById("tab-recurrences").style.display=tab==="recurrences"?"flex":"none";
+  document.getElementById("tab-groupes").style.display=tab==="groupes"?"flex":"none";
+}
+
+// ══════════════════════════════════════════════════════════════
+// WIRING
+// ══════════════════════════════════════════════════════════════
+document.getElementById("prev-w").onclick=()=>{weekOff--;applyRecurrences();render();};
+document.getElementById("next-w").onclick=()=>{weekOff++;applyRecurrences();render();};
+document.getElementById("today-b").onclick=()=>{weekOff=0;applyRecurrences();render();};
+document.getElementById("close-alert").onclick=()=>showAlert([]);
+document.getElementById("btn-clr").onclick=()=>{
+  if(confirm("Vider tout le planning de cette semaine ?")){{const w=curW();delete plan[w];saveLS();render();}}
+};
+document.getElementById("btn-auto").onclick=()=>{
+  const alerts=autoAffect();applyRecurrences();render();
+  showAlert(alerts.length?alerts:[]);
+};
+document.getElementById("btn-recur").onclick=openRecurModal;
+document.getElementById("btn-new-recur").onclick=openRecurModal;
+document.getElementById("btn-add-grp").onclick=()=>openGroupModal(null);
+document.getElementById("modal-layer").onclick=e=>{if(e.target===document.getElementById("modal-layer"))closeModal();};
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>switchTab(t.dataset.tab);
+});
+
+document.querySelectorAll(".cr-btn").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".cr-btn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");crFilter=b.dataset.cr;render();
+  };
+});
+
+// ── INIT ──
+loadLS();
+applyRecurrences();
+render();
+</script>
 </body>
 </html>
